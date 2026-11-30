@@ -1,0 +1,14 @@
+com\duoc\pasteleria\categoria\exception\ApiError.class
+com\duoc\pasteleria\categoria\model\Categoria$CategoriaBuilder.class
+com\duoc\pasteleria\categoria\service\CategoriaService.class
+com\duoc\pasteleria\categoria\config\CorsConfig.class
+com\duoc\pasteleria\categoria\exception\ConflictException.class
+com\duoc\pasteleria\categoria\repository\CategoriaRepository.class
+com\duoc\pasteleria\categoria\dto\CategoriaRequest.class
+com\duoc\pasteleria\categoria\controller\CategoriaController.class
+com\duoc\pasteleria\categoria\config\OpenApiConfig.class
+com\duoc\pasteleria\categoria\dto\CategoriaResponse.class
+com\duoc\pasteleria\categoria\model\Categoria.class
+com\duoc\pasteleria\categoria\exception\GlobalExceptionHandler.class
+com\duoc\pasteleria\categoria\CategoriaServiceApplication.class
+com\duoc\pasteleria\categoria\exception\NotFoundException.class
