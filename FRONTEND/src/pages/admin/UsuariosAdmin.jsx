@@ -1,32 +1,45 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout.jsx';
 import useTitulo from '../../utils/useTitulo.js';
 import {
-  obtenerUsuarios,
+  listarUsuarios,
   crearUsuario,
   actualizarUsuario,
   eliminarUsuario
-} from '../../data/usuarios.js';
+} from '../../api/usuariosApi.js';
+import { mensajeError } from '../../api/errores.js';
 import { obtenerOrdenesPorUsuario } from '../../data/ordenes.js';
-import { obtenerSesion } from '../../utils/sesion.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { validarRut } from '../../utils/validarRut.js';
 
 const formVacio = {
   rut: '',
   nombre: '',
   apellido: '',
-  correo: '',
-  contrasena: '',
-  rol: 'cliente'
+  email: '',
+  password: '',
+  rol: 'CLIENTE',
+  activo: true
 };
 
+const ROLES = [
+  { valor: 'CLIENTE', texto: 'Cliente' },
+  { valor: 'VENDEDOR', texto: 'Vendedor' },
+  { valor: 'ADMIN', texto: 'Administrador' }
+];
+
+// Panel de usuarios (solo ADMIN; la ruta ya está protegida y el backend vuelve a validar el rol).
 export default function UsuariosAdmin() {
   useTitulo('Usuarios - Panel de administrador');
 
-  const [usuarios, setUsuarios] = useState(() => obtenerUsuarios());
+  const { usuario: sesion } = useAuth();
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
   const [form, setForm] = useState(formVacio);
   const [editandoId, setEditandoId] = useState(null);
   const [historialDe, setHistorialDe] = useState(null);
+  const [guardando, setGuardando] = useState(false);
 
   const handleChange = campo => e => setForm({ ...form, [campo]: e.target.value });
 
@@ -35,71 +48,95 @@ export default function UsuariosAdmin() {
     setEditandoId(null);
   };
 
-  const refrescar = () => setUsuarios(obtenerUsuarios());
-
-  const handleSubmit = e => {
-    e.preventDefault();
-
-    if (editandoId === null) {
-      if (!validarRut(form.rut)) {
-        alert('El RUT ingresado no es válido.');
-        return;
-      }
-      const creado = crearUsuario({
-        rut: form.rut.trim(),
-        nombre: form.nombre.trim(),
-        apellido: form.apellido.trim(),
-        correo: form.correo.trim(),
-        contrasena: form.contrasena,
-        rol: form.rol
-      });
-      if (!creado) {
-        alert('Ya existe un usuario con ese correo o RUT.');
-        return;
-      }
-    } else {
-      actualizarUsuario(editandoId, {
-        nombre: form.nombre.trim(),
-        apellido: form.apellido.trim(),
-        contrasena: form.contrasena,
-        rol: form.rol
-      });
+  const cargar = useCallback(async () => {
+    try {
+      setUsuarios(await listarUsuarios());
+      setError('');
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo cargar la lista de usuarios.'));
+    } finally {
+      setCargando(false);
     }
+  }, []);
 
-    refrescar();
-    limpiar();
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const handleSubmit = async e => {
+    e.preventDefault();
+    setError('');
+
+    if (form.rut.trim() !== '' && !validarRut(form.rut)) {
+      setError('El RUT ingresado no es válido.');
+      return;
+    }
+    const datos = {
+      rut: form.rut.trim() === '' ? null : form.rut.trim(),
+      nombre: form.nombre.trim(),
+      apellido: form.apellido.trim(),
+      email: form.email.trim(),
+      rol: form.rol,
+      activo: form.activo
+    };
+    // Al editar, contraseña vacía = conservar la actual
+    if (form.password !== '') datos.password = form.password;
+
+    setGuardando(true);
+    try {
+      if (editandoId === null) {
+        await crearUsuario(datos);
+      } else {
+        await actualizarUsuario(editandoId, datos);
+      }
+      await cargar();
+      limpiar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo guardar el usuario.')); // 409 = email o RUT repetido
+    } finally {
+      setGuardando(false);
+    }
   };
 
   const handleEditar = u => {
     setForm({
-      rut: u.rut,
+      rut: u.rut || '',
       nombre: u.nombre,
       apellido: u.apellido,
-      correo: u.correo,
-      contrasena: u.contrasena,
-      rol: u.rol
+      email: u.email,
+      password: '',
+      rol: u.rol,
+      activo: u.activo
     });
     setEditandoId(u.id);
+    setError('');
   };
 
-  const handleEliminar = u => {
-    const sesion = obtenerSesion();
+  const handleEliminar = async u => {
     if (sesion && sesion.id === u.id) {
-      alert('No puedes eliminar tu propio usuario.');
+      setError('No puedes eliminar tu propio usuario.');
       return;
     }
-    if (confirm(`¿Eliminar al usuario "${u.correo}"?`)) {
-      eliminarUsuario(u.id);
-      refrescar();
+    if (!confirm(`¿Eliminar al usuario "${u.email}"?`)) return;
+    try {
+      await eliminarUsuario(u.id);
       if (editandoId === u.id) limpiar();
       if (historialDe && historialDe.id === u.id) setHistorialDe(null);
+      await cargar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo eliminar el usuario.')); // 409 = tiene boletas
     }
   };
 
-  const ordenes = historialDe ? obtenerOrdenesPorUsuario(historialDe.correo) : [];
+  const ordenes = historialDe ? obtenerOrdenesPorUsuario(historialDe.email) : [];
 
   return (
     <AdminLayout titulo="Usuarios">
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
       <div className="row g-4">
         <div className="col-lg-4">
           <div className="card">
@@ -107,14 +144,12 @@ export default function UsuariosAdmin() {
               <h3 className="h5">{editandoId === null ? 'Nuevo usuario' : 'Editar usuario'}</h3>
               <form onSubmit={handleSubmit}>
                 <div className="mb-2">
-                  <label className="form-label" htmlFor="rutUsuario">RUT</label>
+                  <label className="form-label" htmlFor="rutUsuario">RUT (opcional)</label>
                   <input
                     className="form-control"
                     id="rutUsuario"
                     type="text"
                     placeholder="12345678-5"
-                    required
-                    disabled={editandoId !== null}
                     value={form.rut}
                     onChange={handleChange('rut')}
                   />
@@ -148,23 +183,27 @@ export default function UsuariosAdmin() {
                     id="correoUsuario"
                     type="email"
                     required
-                    disabled={editandoId !== null}
-                    value={form.correo}
-                    onChange={handleChange('correo')}
+                    value={form.email}
+                    onChange={handleChange('email')}
                   />
                 </div>
                 <div className="mb-2">
-                  <label className="form-label" htmlFor="contrasenaUsuario">Contraseña</label>
+                  <label className="form-label" htmlFor="contrasenaUsuario">
+                    {editandoId === null ? 'Contraseña' : 'Nueva contraseña (opcional)'}
+                  </label>
                   <input
                     className="form-control"
                     id="contrasenaUsuario"
-                    type="text"
-                    required
-                    value={form.contrasena}
-                    onChange={handleChange('contrasena')}
+                    type="password"
+                    minLength={8}
+                    autoComplete="new-password"
+                    required={editandoId === null}
+                    placeholder={editandoId === null ? 'Mínimo 8 caracteres' : 'Dejar vacío para no cambiarla'}
+                    value={form.password}
+                    onChange={handleChange('password')}
                   />
                 </div>
-                <div className="mb-3">
+                <div className="mb-2">
                   <label className="form-label" htmlFor="rolUsuario">Rol</label>
                   <select
                     className="form-select"
@@ -172,11 +211,22 @@ export default function UsuariosAdmin() {
                     value={form.rol}
                     onChange={handleChange('rol')}
                   >
-                    <option value="cliente">Cliente</option>
-                    <option value="admin">Administrador</option>
+                    {ROLES.map(r => (
+                      <option key={r.valor} value={r.valor}>{r.texto}</option>
+                    ))}
                   </select>
                 </div>
-                <button type="submit" className="btn btn-dark me-2">
+                <div className="form-check mb-3">
+                  <input
+                    className="form-check-input"
+                    id="activoUsuario"
+                    type="checkbox"
+                    checked={form.activo}
+                    onChange={e => setForm({ ...form, activo: e.target.checked })}
+                  />
+                  <label className="form-check-label" htmlFor="activoUsuario">Usuario activo</label>
+                </div>
+                <button type="submit" className="btn btn-dark me-2" disabled={guardando}>
                   {editandoId === null ? 'Guardar' : 'Actualizar'}
                 </button>
                 {editandoId !== null && (
@@ -198,16 +248,32 @@ export default function UsuariosAdmin() {
                   <th>Nombre</th>
                   <th>Correo</th>
                   <th>Rol</th>
+                  <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
               <tbody>
+                {cargando && (
+                  <tr>
+                    <td colSpan="6" className="text-center">Cargando usuarios…</td>
+                  </tr>
+                )}
+                {!cargando && usuarios.length === 0 && (
+                  <tr>
+                    <td colSpan="6" className="text-center">No hay usuarios.</td>
+                  </tr>
+                )}
                 {usuarios.map(u => (
                   <tr key={u.id}>
-                    <td>{u.rut}</td>
+                    <td>{u.rut || '—'}</td>
                     <td>{u.nombre} {u.apellido}</td>
-                    <td>{u.correo}</td>
+                    <td>{u.email}</td>
                     <td>{u.rol}</td>
+                    <td>
+                      <span className={`badge ${u.activo ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                        {u.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
                     <td className="text-nowrap">
                       <button
                         type="button"

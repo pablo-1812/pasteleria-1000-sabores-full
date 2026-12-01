@@ -1,15 +1,13 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { obtenerSesion, esAdmin, cerrarSesion } from '../utils/sesion.js';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 // mostrarInicio=false replica la página de inicio original, que no tenía el enlace "Inicio"
 export default function Header({ mostrarInicio = true }) {
-  const navigate = useNavigate();
-  const sesion = obtenerSesion();
-  const admin = esAdmin();
+  const { usuario: sesion, tieneRol, logout } = useAuth();
+  const panel = tieneRol('ADMIN', 'VENDEDOR'); // el panel lo ven ADMIN y VENDEDOR; el cliente no
 
   const handleCerrarSesion = () => {
-    cerrarSesion();
-    navigate('/usuario/inicio-sesion');
+    logout();
   };
 
   return (
@@ -58,7 +56,7 @@ export default function Header({ mostrarInicio = true }) {
               </li>
               {sesion ? (
                 <>
-                  {admin && (
+                  {panel && (
                     <li className="nav-item item-nav">
                       <Link className="nav-link" to="/admin">Panel admin</Link>
                     </li>
