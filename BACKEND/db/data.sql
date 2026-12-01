@@ -1,4 +1,3 @@
--- Usuarios semilla (A) + categorías y productos de ejemplo (de B, sin cambios).
 -- Credenciales de prueba (hash BCrypt, cost 10):
 --   admin@milsabores.cl     / Admin123!      -> ADMIN
 --   vendedor@milsabores.cl  / Vendedor123!   -> VENDEDOR

@@ -126,7 +126,6 @@ class AuthServiceTest {
         assertEquals("CLIENTE", r.rol());
     }
 
-    // ---------- refresh ----------
     @Test
     void refresh_conRefreshTokenValido_entregaTokensNuevos() {
         String refresh = jwt.generarRefreshToken(5L, "ana@correo.cl", "CLIENTE");
