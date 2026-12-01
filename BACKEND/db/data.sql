@@ -1,12 +1,9 @@
--- =====================================================================
--- data.sql  |  Ejecutar DESPUÉS de schema.sql, UNA sola vez (tablas vacías).
 -- Usuarios semilla (A) + categorías y productos de ejemplo (de B, sin cambios).
---
 -- Credenciales de prueba (hash BCrypt, cost 10):
 --   admin@milsabores.cl     / Admin123!      -> ADMIN
 --   vendedor@milsabores.cl  / Vendedor123!   -> VENDEDOR
 --   cliente@milsabores.cl   / Cliente123!    -> CLIENTE
--- =====================================================================
+
 USE tienda;
 
 INSERT INTO usuario (rut, nombre, apellido, email, password, rol, activo) VALUES

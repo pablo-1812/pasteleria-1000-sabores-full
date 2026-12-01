@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
-/** Escribe errores de seguridad con el mismo formato ApiError que usan los GlobalExceptionHandler. */
+
 final class JsonErrorWriter {
 
     private JsonErrorWriter() {

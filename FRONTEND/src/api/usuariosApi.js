@@ -1,4 +1,3 @@
-// CRUD de usuarios (solo ADMIN). Contrato: /api/v1/usuarios
 import { usuarioApi } from './clients.js';
 
 export const listarUsuarios = () => usuarioApi.get('/api/v1/usuarios').then(r => r.data);

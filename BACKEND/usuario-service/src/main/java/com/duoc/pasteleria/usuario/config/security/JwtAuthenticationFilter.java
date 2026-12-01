@@ -11,11 +11,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Lee "Authorization: Bearer <accessToken>". Si es válido, deja al usuario autenticado con su rol.
- * Si falta o es inválido NO responde: sigue la cadena sin autenticar, y SecurityConfig decide
- * (ruta pública = pasa; ruta protegida = 401 por el entry point).
- */
+
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIJO = "Bearer ";

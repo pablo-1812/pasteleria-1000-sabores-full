@@ -9,11 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/**
- * Protege /api/v1/internal/** (llamadas entre servicios): exige el header X-Internal-Key correcto.
- * Misma lógica que el filtro de producto-service; aquí se crea desde SecurityConfig (no es @Component)
- * para que quede una sola vez dentro de la cadena de Spring Security.
- */
+
 public class InternalKeyFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-Internal-Key";

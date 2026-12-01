@@ -12,12 +12,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Seguridad por roles, sin sesión (stateless).
- *
- * Los otros servicios copian TODO el paquete config/security y solo cambian el método
- * {@link #reglasDeRutas}. El resto de la clase queda igual.
- */
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -38,10 +33,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // =====================================================================
-    //  ÚNICA PARTE QUE CAMBIA EN CADA SERVICIO: reglas de rutas
-    //  (versión de usuario-service)
-    // =====================================================================
     private static void reglasDeRutas(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry rutas) {
         rutas

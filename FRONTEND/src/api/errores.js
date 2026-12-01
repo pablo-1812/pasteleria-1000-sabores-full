@@ -1,5 +1,4 @@
-// Convierte un error de axios en un texto para mostrar al usuario.
-// Los servicios responden { status, error, message, path }.
+
 export function mensajeError(error, porDefecto = 'Ocurrió un error inesperado.') {
   if (error && error.response) {
     return (error.response.data && error.response.data.message) || porDefecto;

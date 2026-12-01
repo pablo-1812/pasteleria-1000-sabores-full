@@ -6,7 +6,7 @@ import java.io.IOException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
-/** Sin token o token inválido en una ruta protegida: 401 en JSON. */
+
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     @Override
