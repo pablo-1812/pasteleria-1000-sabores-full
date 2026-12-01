@@ -1,22 +1,45 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout.jsx';
 import useTitulo from '../../utils/useTitulo.js';
 import {
-  obtenerCategorias,
+  listarCategorias,
   crearCategoria,
   actualizarCategoria,
   eliminarCategoria
-} from '../../data/categorias.js';
-import { obtenerProductosPorCategoria, actualizarProducto } from '../../data/productos.js';
+} from '../../api/categoriasApi.js';
+import { listarProductos } from '../../api/productosApi.js';
+import { mensajeError } from '../../api/errores.js';
 
 const formVacio = { nombre: '', descripcion: '' };
 
 export default function CategoriasAdmin() {
   useTitulo('Categorías - Panel de administrador');
 
-  const [categorias, setCategorias] = useState(() => obtenerCategorias());
+  const [categorias, setCategorias] = useState([]);
+  const [conteo, setConteo] = useState({}); // { categoriaId: cantidad de productos }
   const [form, setForm] = useState(formVacio);
   const [editandoId, setEditandoId] = useState(null);
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
+
+  const cargar = useCallback(async () => {
+    try {
+      const [cats, productos] = await Promise.all([listarCategorias(), listarProductos()]);
+      const porCategoria = {};
+      productos.forEach(p => {
+        porCategoria[p.categoriaId] = (porCategoria[p.categoriaId] || 0) + 1;
+      });
+      setCategorias(cats);
+      setConteo(porCategoria);
+      setError('');
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudieron cargar las categorías.'));
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
 
   const handleChange = campo => e => setForm({ ...form, [campo]: e.target.value });
 
@@ -25,55 +48,48 @@ export default function CategoriasAdmin() {
     setEditandoId(null);
   };
 
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
     const datos = { nombre: form.nombre.trim(), descripcion: form.descripcion.trim() };
-
-    if (editandoId === null) {
-      if (!crearCategoria(datos)) {
-        alert('Ya existe una categoría con ese nombre.');
-        return;
+    setGuardando(true);
+    try {
+      if (editandoId === null) {
+        await crearCategoria(datos);
+      } else {
+        await actualizarCategoria(editandoId, datos);
       }
-    } else {
-      const original = categorias.find(c => c.id === editandoId);
-      const otra = categorias.find(
-        c => c.id !== editandoId && c.nombre.toLowerCase() === datos.nombre.toLowerCase()
-      );
-      if (otra) {
-        alert('Ya existe una categoría con ese nombre.');
-        return;
-      }
-      if (original.nombre !== datos.nombre) {
-        obtenerProductosPorCategoria(original.nombre).forEach(p => {
-          actualizarProducto(p.codigo, { categoria: datos.nombre });
-        });
-      }
-      actualizarCategoria(editandoId, datos);
+      limpiar();
+      await cargar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo guardar la categoría.')); // 409 = nombre repetido
+    } finally {
+      setGuardando(false);
     }
-
-    setCategorias(obtenerCategorias());
-    limpiar();
   };
 
   const handleEditar = categoria => {
-    setForm({ nombre: categoria.nombre, descripcion: categoria.descripcion });
+    setForm({ nombre: categoria.nombre, descripcion: categoria.descripcion || '' });
     setEditandoId(categoria.id);
   };
 
-  const handleEliminar = categoria => {
-    if (obtenerProductosPorCategoria(categoria.nombre).length > 0) {
-      alert('No se puede eliminar: hay productos en esta categoría.');
-      return;
-    }
-    if (confirm(`¿Eliminar la categoría "${categoria.nombre}"?`)) {
-      eliminarCategoria(categoria.id);
-      setCategorias(obtenerCategorias());
+  const handleEliminar = async categoria => {
+    if (!confirm(`¿Eliminar la categoría "${categoria.nombre}"?`)) return;
+    try {
+      await eliminarCategoria(categoria.id);
       if (editandoId === categoria.id) limpiar();
+      await cargar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo eliminar la categoría.')); // 409 = tiene productos
     }
   };
 
   return (
     <AdminLayout titulo="Categorías">
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
       <div className="row g-4">
         <div className="col-lg-4">
           <div className="card">
@@ -101,7 +117,7 @@ export default function CategoriasAdmin() {
                     onChange={handleChange('descripcion')}
                   />
                 </div>
-                <button type="submit" className="btn btn-dark me-2">
+                <button type="submit" className="btn btn-dark me-2" disabled={guardando}>
                   {editandoId === null ? 'Guardar' : 'Actualizar'}
                 </button>
                 {editandoId !== null && (
@@ -132,7 +148,7 @@ export default function CategoriasAdmin() {
                     <td>{c.id}</td>
                     <td>{c.nombre}</td>
                     <td>{c.descripcion}</td>
-                    <td>{obtenerProductosPorCategoria(c.nombre).length}</td>
+                    <td>{conteo[c.id] || 0}</td>
                     <td>
                       <button
                         type="button"

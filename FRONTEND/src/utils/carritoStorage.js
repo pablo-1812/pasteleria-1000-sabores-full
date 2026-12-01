@@ -20,6 +20,7 @@ export function agregarAlCarrito(producto, mensaje) {
     existente.cantidad += 1;
   } else {
     carrito.push({
+      id: producto.id,
       codigo: producto.codigo,
       nombre: producto.nombre,
       precio: producto.precio,
