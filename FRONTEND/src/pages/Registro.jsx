@@ -5,12 +5,16 @@ import Footer from '../components/Footer.jsx';
 import useTitulo from '../utils/useTitulo.js';
 import { validarRut } from '../utils/validarRut.js';
 import estilos from '../styles/usuario.css?inline';
-import { crearUsuario } from '../data/usuarios.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { mensajeError } from '../api/errores.js';
 
 export default function Registro() {
   useTitulo('Registro - Pastelería 1000 Sabores');
 
   const navigate = useNavigate();
+  const { registrar } = useAuth();
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
   const [form, setForm] = useState({
     nombre: '',
     apellido: '',
@@ -22,30 +26,39 @@ export default function Registro() {
 
   const handleChange = campo => e => setForm({ ...form, [campo]: e.target.value });
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
+    setError('');
 
     if (!validarRut(form.rut)) {
-      alert('El RUT ingresado no es válido.');
+      setError('El RUT ingresado no es válido.');
+      return;
+    }
+    if (form.contrasena.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
     if (form.contrasena !== form.confirmar) {
-      alert('Las contraseñas no coinciden.');
+      setError('Las contraseñas no coinciden.');
       return;
     }
-   const usuario = crearUsuario({
-     nombre: form.nombre,
-     apellido: form.apellido,
-     rut: form.rut,
-     correo: form.correo,
-     contrasena: form.contrasena
-   });
-   if (!usuario) {
-     alert('Ya existe un usuario con ese correo o RUT.');
-     return;
-   }
-    alert('Registro realizado correctamente.');
-    navigate('/usuario/inicio-sesion');
+    setEnviando(true);
+    try {
+      // El backend siempre crea al usuario con rol CLIENTE
+      await registrar({
+        nombre: form.nombre.trim(),
+        apellido: form.apellido.trim(),
+        rut: form.rut.trim(),
+        email: form.correo.trim(),
+        password: form.contrasena
+      });
+      navigate('/usuario/inicio-sesion', { state: { registrado: true } });
+    } catch (e) {
+      // 409 = el email (o RUT) ya está registrado
+      setError(mensajeError(e, 'No fue posible completar el registro.'));
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -59,6 +72,11 @@ export default function Registro() {
         <section className="seccion-registro">
           <h2 className="titulo-seccion">Registro de Usuario</h2>
           <p className="descripcion">Crea una cuenta en Pastelería 1000 Sabores.</p>
+          {error && (
+            <div className="alert alert-danger" role="alert">
+              {error}
+            </div>
+          )}
           {/* Formulario */}
           <form className="formulario-registro" onSubmit={handleSubmit}>
             <div className="campo-formulario">
@@ -103,7 +121,9 @@ export default function Registro() {
                 value={form.confirmar} onChange={handleChange('confirmar')} />
             </div>
 
-            <button className="boton" type="submit">Registrarse</button>
+            <button className="boton" type="submit" disabled={enviando}>
+              {enviando ? 'Registrando…' : 'Registrarse'}
+            </button>
           </form>
 
           <p className="texto-login">

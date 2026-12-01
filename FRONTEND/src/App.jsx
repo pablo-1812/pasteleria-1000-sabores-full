@@ -7,6 +7,8 @@ import Registro from './pages/Registro.jsx';
 import Contactanos from './pages/Contactanos.jsx';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import RutaAdmin from './components/RutaAdmin.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import NoAutorizado from './pages/NoAutorizado.jsx';
 import ProductosAdmin from './pages/admin/ProductosAdmin.jsx';
 import CategoriasAdmin from './pages/admin/CategoriasAdmin.jsx';
 import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx';
@@ -21,10 +23,11 @@ export default function App() {
       <Route path="/usuario/inicio-sesion" element={<InicioSesion />} />
       <Route path="/usuario/registro" element={<Registro />} />
       <Route path="/contactanos" element={<Contactanos />} />
+      <Route path="/no-autorizado" element={<NoAutorizado />} />
       <Route path="/admin" element={<RutaAdmin><Dashboard /></RutaAdmin>} />
-      <Route path="/admin/productos" element={<RutaAdmin><ProductosAdmin /></RutaAdmin>} />
-      <Route path="/admin/categorias" element={<RutaAdmin><CategoriasAdmin /></RutaAdmin>} />
-      <Route path="/admin/usuarios" element={<RutaAdmin><UsuariosAdmin /></RutaAdmin>} />
+      <Route path="/admin/productos" element={<RutaAdmin roles={['ADMIN']}><ProductosAdmin /></RutaAdmin>} />
+      <Route path="/admin/categorias" element={<RutaAdmin roles={['ADMIN']}><CategoriasAdmin /></RutaAdmin>} />
+      <Route path="/admin/usuarios" element={<ProtectedRoute roles={['ADMIN']}><UsuariosAdmin /></ProtectedRoute>} />
       <Route path="/admin/ordenes" element={<RutaAdmin><OrdenesAdmin /></RutaAdmin>} />
     </Routes>
   );

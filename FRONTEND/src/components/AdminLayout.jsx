@@ -1,23 +1,22 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
-import { obtenerSesion, cerrarSesion } from '../utils/sesion.js';
+import { useAuth } from '../context/AuthContext.jsx';
 
+// roles: quién ve cada opción del menú (debe coincidir con las rutas protegidas de App.jsx)
 const enlaces = [
-  { texto: 'Dashboard', ruta: '/admin' },
-  { texto: 'Productos', ruta: '/admin/productos' },
-  { texto: 'Categorías', ruta: '/admin/categorias' },
-  { texto: 'Usuarios', ruta: '/admin/usuarios' },
-  { texto: 'Órdenes', ruta: '/admin/ordenes' }
+  { texto: 'Dashboard', ruta: '/admin', roles: ['ADMIN', 'VENDEDOR'] },
+  { texto: 'Productos', ruta: '/admin/productos', roles: ['ADMIN'] },
+  { texto: 'Categorías', ruta: '/admin/categorias', roles: ['ADMIN'] },
+  { texto: 'Usuarios', ruta: '/admin/usuarios', roles: ['ADMIN'] },
+  { texto: 'Órdenes', ruta: '/admin/ordenes', roles: ['ADMIN', 'VENDEDOR'] }
 ];
 
 export default function AdminLayout({ titulo, children }) {
-  const navigate = useNavigate();
-  const sesion = obtenerSesion();
+  const { usuario: sesion, tieneRol, logout } = useAuth();
 
   const handleCerrarSesion = () => {
-    cerrarSesion();
-    navigate('/usuario/inicio-sesion');
+    logout();
   };
 
   return (
@@ -37,7 +36,7 @@ export default function AdminLayout({ titulo, children }) {
           </div>
 
           <ul className="nav nav-pills mb-4">
-            {enlaces.map(e => (
+            {enlaces.filter(e => tieneRol(...e.roles)).map(e => (
               <li className="nav-item" key={e.ruta}>
                 <NavLink
                   end
