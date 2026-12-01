@@ -1,5 +1,3 @@
-// Compatibilidad: mantiene las funciones antiguas, ahora respaldadas por la sesión real (JWT).
-// El código nuevo debe usar useAuth() de context/AuthContext.jsx.
 import { borrarAuth, leerAuth, tokenVencido } from '../api/tokenStorage.js';
 
 export function obtenerSesion() {

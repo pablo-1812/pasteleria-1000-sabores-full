@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** Las contraseñas se guardan siempre con BCrypt (solo lo usa usuario-service). */
+
 @Configuration
 public class PasswordConfig {
 

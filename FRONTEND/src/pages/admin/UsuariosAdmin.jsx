@@ -28,7 +28,6 @@ const ROLES = [
   { valor: 'ADMIN', texto: 'Administrador' }
 ];
 
-// Panel de usuarios (solo ADMIN; la ruta ya está protegida y el backend vuelve a validar el rol).
 export default function UsuariosAdmin() {
   useTitulo('Usuarios - Panel de administrador');
 
@@ -79,7 +78,7 @@ export default function UsuariosAdmin() {
       rol: form.rol,
       activo: form.activo
     };
-    // Al editar, contraseña vacía = conservar la actual
+
     if (form.password !== '') datos.password = form.password;
 
     setGuardando(true);
@@ -92,7 +91,7 @@ export default function UsuariosAdmin() {
       await cargar();
       limpiar();
     } catch (err) {
-      setError(mensajeError(err, 'No se pudo guardar el usuario.')); // 409 = email o RUT repetido
+      setError(mensajeError(err, 'No se pudo guardar el usuario.')); 
     } finally {
       setGuardando(false);
     }

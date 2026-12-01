@@ -6,7 +6,7 @@ import java.io.IOException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
-/** Token válido pero rol insuficiente: 403 en JSON. */
+
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
     @Override

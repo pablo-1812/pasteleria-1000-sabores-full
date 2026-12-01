@@ -6,23 +6,18 @@ import { borrarAuth, decodificarJwt, guardarAuth, leerAuth, tokenVencido } from 
 
 const AuthContext = createContext(null);
 
-/**
- * Estado de sesión de toda la app:
- *  - persiste en localStorage y se restaura al recargar,
- *  - revisa la expiración del accessToken (renueva con el refreshToken o cierra la sesión),
- *  - expone login, registrar, logout y tieneRol().
- */
+
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const [auth, setAuth] = useState(null);
-  const [cargando, setCargando] = useState(true); // true mientras se restaura la sesión
+  const [cargando, setCargando] = useState(true); 
 
   const cerrarLocal = useCallback(() => {
     borrarAuth();
     setAuth(null);
   }, []);
 
-  // 1) Restaurar al recargar la página
+
   useEffect(() => {
     let activo = true;
     async function restaurar() {
@@ -39,7 +34,7 @@ export function AuthProvider({ children }) {
           borrarAuth();
         }
       } else {
-        borrarAuth(); // ambos tokens vencidos
+        borrarAuth(); 
       }
       if (activo) setCargando(false);
     }
@@ -49,7 +44,6 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // 2) Logout forzado por los interceptores (refresh fallido) o desde otra pestaña
   useEffect(() => {
     const alForzarLogout = () => {
       setAuth(null);
@@ -66,7 +60,7 @@ export function AuthProvider({ children }) {
     };
   }, [navigate]);
 
-  // 3) Renovar el accessToken justo antes de que venza
+
   useEffect(() => {
     if (!auth) return undefined;
     const payload = decodificarJwt(auth.accessToken);

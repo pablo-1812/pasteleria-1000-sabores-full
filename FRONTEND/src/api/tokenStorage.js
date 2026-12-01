@@ -1,5 +1,3 @@
-// Guarda y lee la sesión (tokens + datos del usuario) en localStorage.
-// Es el ÚNICO archivo que toca localStorage para la sesión.
 const CLAVE = 'ms_auth';
 
 export function leerAuth() {
@@ -18,7 +16,7 @@ export function borrarAuth() {
   localStorage.removeItem(CLAVE);
 }
 
-/** Lee el contenido (payload) de un JWT sin verificar la firma: solo sirve para ver "exp". */
+
 export function decodificarJwt(token) {
   try {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
@@ -34,7 +32,7 @@ export function decodificarJwt(token) {
   }
 }
 
-/** true si el token ya venció (o está a menos de `margenSegundos` de vencer, o es ilegible). */
+
 export function tokenVencido(token, margenSegundos = 0) {
   const payload = token ? decodificarJwt(token) : null;
   if (!payload || !payload.exp) return true;

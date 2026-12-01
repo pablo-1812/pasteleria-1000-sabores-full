@@ -1,6 +1,4 @@
-// Clientes axios de cada microservicio. B y C importan el que necesiten:
-//   import { productoApi } from '../api/clients.js';
-// Todos agregan solo el header Authorization y, ante un 401, intentan renovar el token UNA vez.
+
 import axios from 'axios';
 import { leerAuth, guardarAuth, borrarAuth } from './tokenStorage.js';
 
@@ -13,10 +11,10 @@ export const URLS = {
 
 export const EVENTO_LOGOUT = 'auth:logout';
 
-// Si varias peticiones fallan a la vez con 401, solo se hace UN refresh y todas esperan el mismo resultado.
+
 let refrescando = null;
 
-/** Pide tokens nuevos con el refreshToken guardado. Usa axios "pelado" para no entrar en los interceptores. */
+
 export function renovarTokens() {
   if (!refrescando) {
     const auth = leerAuth();
@@ -43,7 +41,7 @@ export function renovarTokens() {
 
 function forzarLogout() {
   borrarAuth();
-  window.dispatchEvent(new Event(EVENTO_LOGOUT)); // AuthContext lo escucha y redirige al login
+  window.dispatchEvent(new Event(EVENTO_LOGOUT)); 
 }
 
 function crearCliente(baseURL) {
@@ -69,9 +67,9 @@ function crearCliente(baseURL) {
         try {
           const nueva = await renovarTokens();
           original.headers.Authorization = `Bearer ${nueva.accessToken}`;
-          return cliente(original); // repite la petición original con el token nuevo
+          return cliente(original); 
         } catch (e) {
-          forzarLogout(); // el refreshToken también venció o fue rechazado
+          forzarLogout(); 
         }
       }
       return Promise.reject(error);

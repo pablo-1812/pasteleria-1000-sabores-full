@@ -3,7 +3,7 @@ import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
-// roles: quién ve cada opción del menú (debe coincidir con las rutas protegidas de App.jsx)
+
 const enlaces = [
   { texto: 'Dashboard', ruta: '/admin', roles: ['ADMIN', 'VENDEDOR'] },
   { texto: 'Productos', ruta: '/admin/productos', roles: ['ADMIN'] },

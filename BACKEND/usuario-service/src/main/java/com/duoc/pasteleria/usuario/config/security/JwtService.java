@@ -11,13 +11,7 @@ import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/**
- * Genera y valida JWT (HS256). Módulo reutilizable: los otros servicios copian esta clase tal cual.
- * Todos los servicios deben usar el MISMO jwt.secret.
- *
- * Claims: sub = id del usuario, email, rol y tipo ("access" | "refresh").
- * El campo "tipo" impide usar un refreshToken como accessToken.
- */
+
 @Component
 public class JwtService {
 
@@ -47,17 +41,15 @@ public class JwtService {
         return generar(id, email, rol, TIPO_REFRESH, refreshExpirationMs);
     }
 
-    /** Valida un accessToken. Lanza TokenInvalidoException si no sirve (incluye refreshToken y vencidos). */
+
     public AuthUser validarAccessToken(String token) {
         return validar(token, TIPO_ACCESS);
     }
 
-    /** Valida un refreshToken. Lanza TokenInvalidoException si no sirve (incluye accessToken y vencidos). */
     public AuthUser validarRefreshToken(String token) {
         return validar(token, TIPO_REFRESH);
     }
 
-    /** Segundos de vida del accessToken (se informa al frontend en el login). */
     public long getAccessExpirationSeconds() {
         return accessExpirationMs / 1000;
     }
