@@ -1,22 +1,16 @@
-const SESION_KEY = 'ms_sesion';
-
-export function iniciarSesion(usuario) {
-  localStorage.setItem(SESION_KEY, JSON.stringify(usuario));
-}
+import { borrarAuth, leerAuth, tokenVencido } from '../api/tokenStorage.js';
 
 export function obtenerSesion() {
-  try {
-    return JSON.parse(localStorage.getItem(SESION_KEY)) || null;
-  } catch (e) {
-    return null;
-  }
+  const auth = leerAuth();
+  if (!auth || !auth.usuario || tokenVencido(auth.refreshToken)) return null;
+  return auth.usuario; // { id, nombre, apellido, email, rol, ... }
 }
 
 export function cerrarSesion() {
-  localStorage.removeItem(SESION_KEY);
+  borrarAuth();
 }
 
 export function esAdmin() {
   const sesion = obtenerSesion();
-  return sesion !== null && sesion.rol === 'admin';
+  return sesion !== null && sesion.rol === 'ADMIN';
 }

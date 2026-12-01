@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import useTitulo from '../utils/useTitulo.js';
 import { obtenerCarrito, guardarCarrito } from '../utils/carritoStorage.js';
+import { comprar } from '../api/boletasApi.js';
+import { mensajeError } from '../api/errores.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import estiloInicio from '../styles/inicio.css?inline';
 import estiloCarrito from '../styles/carrito.css?inline';
 
@@ -20,6 +24,9 @@ function formatearCLP(numero) {
 export default function Carrito() {
   useTitulo('Carrito - Pasteleria mil sabores');
 
+  const navigate = useNavigate();
+  const { autenticado } = useAuth();
+  const [enviando, setEnviando] = useState(false);
   const [items, setItems] = useState(() => obtenerCarrito());
   const [codigoCupon, setCodigoCupon] = useState('');
   const [porcentajeDescuento, setPorcentajeDescuento] = useState(0);
@@ -75,16 +82,38 @@ export default function Carrito() {
     }
   };
 
-  const confirmarPedido = () => {
+  const confirmarPedido = async () => {
     if (items.length === 0) {
       alert('No tienes productos en tu carrito para realizar el pedido.');
       return;
     }
 
-    alert(
-      `¡Gracias por tu compra en Pastelería Mil Sabores!\nTu pedido por ${formatearCLP(totalPagar)} ha sido registrado exitosamente.`
-    );
-    reiniciarCarrito();
+    if (!autenticado) {
+      alert('Debes iniciar sesión para confirmar tu pedido.');
+      navigate('/usuario/inicio-sesion');
+      return;
+    }
+
+    // Carritos guardados antes de conectar la API no traen el id del producto
+    if (items.some(item => !item.id)) {
+      alert('Tu carrito tiene productos antiguos. Vacíalo y vuelve a agregarlos desde el catálogo.');
+      return;
+    }
+
+    setEnviando(true);
+    try {
+      const boleta = await comprar(
+        items.map(item => ({ productoId: item.id, cantidad: item.cantidad }))
+      );
+      alert(
+        `¡Gracias por tu compra en Pastelería Mil Sabores!\nBoleta N° ${boleta.id} registrada por ${formatearCLP(boleta.total)}.`
+      );
+      reiniciarCarrito();
+    } catch (e) {
+      alert(mensajeError(e, 'No se pudo registrar la compra.'));
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -203,8 +232,8 @@ export default function Carrito() {
                   </div>
 
                   <div className="acciones-carrito d-grid gap-2">
-                    <button type="button" className="btn-confirmar btn" onClick={confirmarPedido}>
-                      Confirmar Pedido
+                    <button type="button" className="btn-confirmar btn" onClick={confirmarPedido} disabled={enviando}>
+                      {enviando ? 'Procesando...' : 'Confirmar Pedido'}
                     </button>
                     <button type="button" className="btn-vaciar btn" onClick={vaciarCarrito}>
                       Vaciar Carrito

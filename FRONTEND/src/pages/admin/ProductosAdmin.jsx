@@ -1,19 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout.jsx';
 import useTitulo from '../../utils/useTitulo.js';
-import {
-  obtenerProductos,
-  obtenerProductosCriticos,
-  crearProducto,
-  actualizarProducto,
-  eliminarProducto
-} from '../../data/productos.js';
-import { obtenerCategorias } from '../../data/categorias.js';
+import { cargarCatalogo, crearProducto, actualizarProducto, eliminarProducto } from '../../api/productosApi.js';
+import { mensajeError } from '../../api/errores.js';
 
 const formVacio = {
   codigo: '',
   nombre: '',
-  categoria: '',
+  categoria: '', // aquí se guarda el id de la categoría
   descripcion: '',
   precio: '',
   stock: '',
@@ -22,18 +16,36 @@ const formVacio = {
   precioOferta: ''
 };
 
-const formatoPrecio = n => `$${n.toLocaleString('es-CL')}`;
+const formatoPrecio = n => `$${Number(n).toLocaleString('es-CL')}`;
 
 export default function ProductosAdmin() {
   useTitulo('Productos - Panel de administrador');
 
-  const [productos, setProductos] = useState(() => obtenerProductos());
+  const [productos, setProductos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
   const [form, setForm] = useState(formVacio);
-  const [editando, setEditando] = useState(null);
+  const [editando, setEditando] = useState(null); // el producto que se edita (o null)
   const [soloCriticos, setSoloCriticos] = useState(false);
+  const [error, setError] = useState('');
+  const [guardando, setGuardando] = useState(false);
 
-  const categorias = obtenerCategorias();
-  const lista = soloCriticos ? productos.filter(p => p.stock <= p.stockCritico) : productos;
+  const cargar = useCallback(async () => {
+    try {
+      const datos = await cargarCatalogo();
+      setProductos(datos.productos);
+      setCategorias(datos.categorias);
+      setError('');
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudieron cargar los productos.'));
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const criticos = productos.filter(p => p.stock <= p.stockCritico);
+  const lista = soloCriticos ? criticos : productos;
 
   const handleChange = campo => e => setForm({ ...form, [campo]: e.target.value });
 
@@ -42,20 +54,20 @@ export default function ProductosAdmin() {
     setEditando(null);
   };
 
-  const refrescar = () => setProductos(obtenerProductos());
-
-  const handleSubmit = e => {
+  const handleSubmit = async e => {
     e.preventDefault();
 
     const datos = {
+      codigo: form.codigo.trim(),
       nombre: form.nombre.trim(),
-      categoria: form.categoria,
+      categoriaId: Number(form.categoria),
       descripcion: form.descripcion.trim(),
       precio: Number(form.precio),
       stock: Number(form.stock),
       stockCritico: Number(form.stockCritico),
       oferta: form.oferta,
-      precioOferta: form.oferta ? Number(form.precioOferta) : null
+      precioOferta: form.oferta ? Number(form.precioOferta) : null,
+      activo: editando ? editando.activo !== false : true
     };
 
     if (datos.oferta && datos.precioOferta >= datos.precio) {
@@ -63,45 +75,55 @@ export default function ProductosAdmin() {
       return;
     }
 
-    if (editando === null) {
-      const creado = crearProducto({ codigo: form.codigo.trim(), ...datos });
-      if (!creado) {
-        alert('Ya existe un producto con ese código.');
-        return;
+    setGuardando(true);
+    try {
+      if (editando === null) {
+        await crearProducto(datos);
+      } else {
+        await actualizarProducto(editando.id, datos);
       }
-    } else {
-      actualizarProducto(editando, datos);
+      limpiar();
+      await cargar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo guardar el producto.')); // 409 = código repetido
+    } finally {
+      setGuardando(false);
     }
-
-    refrescar();
-    limpiar();
   };
 
   const handleEditar = p => {
     setForm({
       codigo: p.codigo,
       nombre: p.nombre,
-      categoria: p.categoria,
-      descripcion: p.descripcion,
+      categoria: String(p.categoriaId),
+      descripcion: p.descripcion || '',
       precio: String(p.precio),
       stock: String(p.stock),
-      stockCritico: String(p.stockCritico),
-      oferta: p.oferta,
-      precioOferta: p.precioOferta === null ? '' : String(p.precioOferta)
+      stockCritico: String(p.stockCritico ?? 5),
+      oferta: !!p.oferta,
+      precioOferta: p.precioOferta == null ? '' : String(p.precioOferta)
     });
-    setEditando(p.codigo);
+    setEditando(p);
   };
 
-  const handleEliminar = p => {
-    if (confirm(`¿Eliminar el producto "${p.nombre}"?`)) {
-      eliminarProducto(p.codigo);
-      refrescar();
-      if (editando === p.codigo) limpiar();
+  const handleEliminar = async p => {
+    if (!confirm(`¿Eliminar el producto "${p.nombre}"?`)) return;
+    try {
+      await eliminarProducto(p.id);
+      if (editando && editando.id === p.id) limpiar();
+      await cargar();
+    } catch (err) {
+      setError(mensajeError(err, 'No se pudo eliminar el producto.')); // 409 = aparece en boletas
     }
   };
 
   return (
     <AdminLayout titulo="Productos">
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
       <div className="row g-4">
         <div className="col-lg-4">
           <div className="card">
@@ -142,7 +164,7 @@ export default function ProductosAdmin() {
                   >
                     <option value="">Selecciona una categoría</option>
                     {categorias.map(c => (
-                      <option key={c.id} value={c.nombre}>{c.nombre}</option>
+                      <option key={c.id} value={c.id}>{c.nombre}</option>
                     ))}
                   </select>
                 </div>
@@ -218,7 +240,7 @@ export default function ProductosAdmin() {
                     />
                   </div>
                 )}
-                <button type="submit" className="btn btn-dark me-2 mt-2">
+                <button type="submit" className="btn btn-dark me-2 mt-2" disabled={guardando}>
                   {editando === null ? 'Guardar' : 'Actualizar'}
                 </button>
                 {editando !== null && (
@@ -241,7 +263,7 @@ export default function ProductosAdmin() {
               onChange={e => setSoloCriticos(e.target.checked)}
             />
             <label className="form-check-label" htmlFor="soloCriticos">
-              Mostrar solo productos críticos ({obtenerProductosCriticos().length})
+              Mostrar solo productos críticos ({criticos.length})
             </label>
           </div>
 
@@ -265,7 +287,7 @@ export default function ProductosAdmin() {
                   </tr>
                 )}
                 {lista.map(p => (
-                  <tr key={p.codigo}>
+                  <tr key={p.id}>
                     <td>{p.codigo}</td>
                     <td>{p.nombre}</td>
                     <td>{p.categoria}</td>
@@ -276,7 +298,7 @@ export default function ProductosAdmin() {
                         <span className="badge text-bg-danger ms-1">Crítico</span>
                       )}
                     </td>
-                    <td>{p.oferta ? formatoPrecio(p.precioOferta) : '-'}</td>
+                    <td>{p.oferta && p.precioOferta ? formatoPrecio(p.precioOferta) : '-'}</td>
                     <td className="text-nowrap">
                       <button
                         type="button"

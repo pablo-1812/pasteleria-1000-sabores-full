@@ -1,21 +1,86 @@
-import { useState, Fragment } from 'react';
+import { useCallback, useEffect, useState, Fragment } from 'react';
 import AdminLayout from '../../components/AdminLayout.jsx';
 import useTitulo from '../../utils/useTitulo.js';
-import { obtenerOrdenes, actualizarEstadoOrden } from '../../data/ordenes.js';
+import { listarBoletas, obtenerBoleta, cambiarEstadoBoleta } from '../../api/boletasApi.js';
+import { listarProductos } from '../../api/productosApi.js';
+import { listarUsuarios } from '../../api/usuariosApi.js';
+import { mensajeError } from '../../api/errores.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+
+const codigoBoleta = id => 'BOLETA' + String(id).padStart(5, '0');
 
 export default function OrdenesAdmin() {
   useTitulo('Órdenes - Panel de administrador');
 
-  const [ordenes, setOrdenes] = useState(() => obtenerOrdenes());
+  const { tieneRol } = useAuth();
+  const [ordenes, setOrdenes] = useState([]);
+  const [productos, setProductos] = useState({}); // { id: producto }
+  const [usuarios, setUsuarios] = useState({}); // { id: usuario } (solo lo puede leer un ADMIN)
   const [abierta, setAbierta] = useState(null);
+  const [detalle, setDetalle] = useState(null); // boleta completa con sus detalles
+  const [error, setError] = useState('');
 
-  const handleEstado = (id, estado) => {
-    actualizarEstadoOrden(id, estado);
-    setOrdenes(obtenerOrdenes());
+  const cargar = useCallback(async () => {
+    try {
+      setOrdenes(await listarBoletas());
+      setError('');
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudieron cargar las órdenes.'));
+    }
+    try {
+      const lista = await listarProductos();
+      setProductos(Object.fromEntries(lista.map(p => [p.id, p])));
+    } catch (e) {
+      /* sin nombres de producto: se muestra el id */
+    }
+    try {
+      const lista = await listarUsuarios();
+      setUsuarios(Object.fromEntries(lista.map(u => [u.id, u])));
+    } catch (e) {
+      /* un VENDEDOR no puede listar usuarios: se muestra el id */
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  const nombreCliente = id => {
+    const u = usuarios[id];
+    return u ? `${u.nombre} ${u.apellido || ''}`.trim() : `Usuario #${id}`;
+  };
+
+  const handleEstado = async (id, estado) => {
+    try {
+      await cambiarEstadoBoleta(id, estado);
+      await cargar();
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo cambiar el estado.'));
+    }
+  };
+
+  const handleDetalle = async id => {
+    if (abierta === id) {
+      setAbierta(null);
+      setDetalle(null);
+      return;
+    }
+    setAbierta(id);
+    setDetalle(null);
+    try {
+      setDetalle(await obtenerBoleta(id));
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo cargar el detalle de la boleta.'));
+    }
   };
 
   return (
     <AdminLayout titulo="Órdenes y boletas">
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
       <div className="table-responsive bg-white rounded">
         <table className="table align-middle mb-0">
           <thead>
@@ -37,25 +102,26 @@ export default function OrdenesAdmin() {
             {ordenes.map(o => (
               <Fragment key={o.id}>
                 <tr>
-                  <td>{o.codigo}</td>
+                  <td>{codigoBoleta(o.id)}</td>
                   <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
-                  <td>{o.cliente.nombre} {o.cliente.apellido}</td>
+                  <td>{nombreCliente(o.usuarioId)}</td>
                   <td>${o.total.toLocaleString('es-CL')}</td>
                   <td>
                     <select
                       className="form-select form-select-sm"
                       value={o.estado}
+                      disabled={!tieneRol('ADMIN')}
                       onChange={e => handleEstado(o.id, e.target.value)}
                     >
-                      <option value="pagada">Pagada</option>
-                      <option value="error">Error</option>
+                      <option value="PAGADA">Pagada</option>
+                      <option value="ANULADA">Anulada</option>
                     </select>
                   </td>
                   <td>
                     <button
                       type="button"
                       className="btn btn-sm btn-outline-dark"
-                      onClick={() => setAbierta(abierta === o.id ? null : o.id)}
+                      onClick={() => handleDetalle(o.id)}
                     >
                       {abierta === o.id ? 'Ocultar' : 'Ver detalle'}
                     </button>
@@ -64,25 +130,27 @@ export default function OrdenesAdmin() {
                 {abierta === o.id && (
                   <tr>
                     <td colSpan="6">
-                      <p className="mb-1">
-                        <strong>Correo:</strong> {o.cliente.correo}
-                      </p>
-                      <p className="mb-1">
-                        <strong>Dirección:</strong> {o.direccion.calle} {o.direccion.departamento},{' '}
-                        {o.direccion.comuna}, {o.direccion.region}
-                      </p>
-                      <ul className="mb-1">
-                        {o.items.map((item, i) => (
-                          <li key={i}>
-                            {item.cantidad} x {item.nombre} (${item.precio.toLocaleString('es-CL')})
-                            {item.mensaje ? ` - "${item.mensaje}"` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mb-0">
-                        <strong>Descuento:</strong> ${o.descuento.toLocaleString('es-CL')} -{' '}
-                        <strong>Total:</strong> ${o.total.toLocaleString('es-CL')}
-                      </p>
+                      {!detalle ? (
+                        <p className="mb-0">Cargando detalle...</p>
+                      ) : (
+                        <>
+                          <ul className="mb-1">
+                            {detalle.detalles.map(d => (
+                              <li key={d.id}>
+                                {d.cantidad} x{' '}
+                                {productos[d.productoId]
+                                  ? productos[d.productoId].nombre
+                                  : `Producto #${d.productoId}`}{' '}
+                                (${d.precioUnitario.toLocaleString('es-CL')}) = $
+                                {d.subtotal.toLocaleString('es-CL')}
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="mb-0">
+                            <strong>Total:</strong> ${detalle.total.toLocaleString('es-CL')}
+                          </p>
+                        </>
+                      )}
                     </td>
                   </tr>
                 )}
