@@ -8,7 +8,8 @@ import {
   eliminarUsuario
 } from '../../api/usuariosApi.js';
 import { mensajeError } from '../../api/errores.js';
-import { obtenerOrdenesPorUsuario } from '../../data/ordenes.js';
+import { listarBoletas, codigoBoleta } from '../../api/boletasApi.js';
+import { formatoFecha, formatoPrecio } from '../../utils/formato.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { validarRut } from '../../utils/validarRut.js';
 
@@ -39,6 +40,7 @@ export default function UsuariosAdmin() {
   const [editandoId, setEditandoId] = useState(null);
   const [historialDe, setHistorialDe] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [boletas, setBoletas] = useState([]);
 
   const handleChange = campo => e => setForm({ ...form, [campo]: e.target.value });
 
@@ -49,7 +51,9 @@ export default function UsuariosAdmin() {
 
   const cargar = useCallback(async () => {
     try {
-      setUsuarios(await listarUsuarios());
+      const [lista, todas] = await Promise.all([listarUsuarios(), listarBoletas()]);
+      setUsuarios(lista);
+      setBoletas(todas);
       setError('');
     } catch (e) {
       setError(mensajeError(e, 'No se pudo cargar la lista de usuarios.'));
@@ -127,7 +131,8 @@ export default function UsuariosAdmin() {
     }
   };
 
-  const ordenes = historialDe ? obtenerOrdenesPorUsuario(historialDe.email) : [];
+  // Historial: boletas del usuario seleccionado (vienen de GET /api/v1/boletas)
+  const ordenes = historialDe ? boletas.filter(b => b.usuarioId === historialDe.id) : [];
 
   return (
     <AdminLayout titulo="Usuarios">
@@ -312,8 +317,7 @@ export default function UsuariosAdmin() {
                   <ul className="mb-0">
                     {ordenes.map(o => (
                       <li key={o.id}>
-                        {o.codigo} - {new Date(o.fecha).toLocaleDateString('es-CL')} - $
-                        {o.total.toLocaleString('es-CL')} ({o.estado})
+                        {codigoBoleta(o.id)} - {formatoFecha(o.fecha)} - {formatoPrecio(o.total)} ({o.estado})
                       </li>
                     ))}
                   </ul>

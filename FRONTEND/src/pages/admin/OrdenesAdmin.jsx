@@ -1,21 +1,67 @@
-import { useState, Fragment } from 'react';
+import { useCallback, useEffect, useState, Fragment } from 'react';
 import AdminLayout from '../../components/AdminLayout.jsx';
+import DetalleBoleta from '../../components/DetalleBoleta.jsx';
 import useTitulo from '../../utils/useTitulo.js';
-import { obtenerOrdenes, actualizarEstadoOrden } from '../../data/ordenes.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { listarBoletas, obtenerBoleta, cambiarEstadoBoleta, codigoBoleta } from '../../api/boletasApi.js';
+import { mensajeError } from '../../api/errores.js';
+import { formatoPrecio, formatoFecha } from '../../utils/formato.js';
 
+/** Boletas de todos los clientes. ADMIN y VENDEDOR las ven; solo ADMIN cambia el estado. */
 export default function OrdenesAdmin() {
   useTitulo('Órdenes - Panel de administrador');
 
-  const [ordenes, setOrdenes] = useState(() => obtenerOrdenes());
-  const [abierta, setAbierta] = useState(null);
+  const { tieneRol } = useAuth();
+  const puedeEditar = tieneRol('ADMIN');
 
-  const handleEstado = (id, estado) => {
-    actualizarEstadoOrden(id, estado);
-    setOrdenes(obtenerOrdenes());
+  const [boletas, setBoletas] = useState([]);
+  const [abierta, setAbierta] = useState(null); // boleta completa con detalles
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+
+  const refrescar = useCallback(async () => {
+    try {
+      setBoletas(await listarBoletas()); // GET /api/v1/boletas
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudieron cargar las boletas.'));
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refrescar();
+  }, [refrescar]);
+
+  const handleEstado = async (id, estado) => {
+    setError('');
+    try {
+      await cambiarEstadoBoleta(id, estado); // PUT /api/v1/boletas/{id}
+      await refrescar();
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo cambiar el estado.'));
+    }
+  };
+
+  const verDetalle = async id => {
+    if (abierta && abierta.id === id) {
+      setAbierta(null);
+      return;
+    }
+    try {
+      setAbierta(await obtenerBoleta(id)); // GET /api/v1/boletas/{id}
+    } catch (e) {
+      setError(mensajeError(e, 'No se pudo cargar la boleta.'));
+    }
   };
 
   return (
     <AdminLayout titulo="Órdenes y boletas">
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
       <div className="table-responsive bg-white rounded">
         <table className="table align-middle mb-0">
           <thead>
@@ -29,60 +75,44 @@ export default function OrdenesAdmin() {
             </tr>
           </thead>
           <tbody>
-            {ordenes.length === 0 && (
+            {boletas.length === 0 && (
               <tr>
-                <td colSpan="6" className="text-center py-3">Todavía no hay órdenes.</td>
+                <td colSpan="6" className="text-center py-3">
+                  {cargando ? 'Cargando…' : 'Todavía no hay órdenes.'}
+                </td>
               </tr>
             )}
-            {ordenes.map(o => (
-              <Fragment key={o.id}>
+            {boletas.map(b => (
+              <Fragment key={b.id}>
                 <tr>
-                  <td>{o.codigo}</td>
-                  <td>{new Date(o.fecha).toLocaleDateString('es-CL')}</td>
-                  <td>{o.cliente.nombre} {o.cliente.apellido}</td>
-                  <td>${o.total.toLocaleString('es-CL')}</td>
+                  <td>{codigoBoleta(b.id)}</td>
+                  <td>{formatoFecha(b.fecha)}</td>
+                  <td>{b.usuarioNombre}</td>
+                  <td>{formatoPrecio(b.total)}</td>
                   <td>
-                    <select
-                      className="form-select form-select-sm"
-                      value={o.estado}
-                      onChange={e => handleEstado(o.id, e.target.value)}
-                    >
-                      <option value="pagada">Pagada</option>
-                      <option value="error">Error</option>
-                    </select>
+                    {puedeEditar ? (
+                      <select
+                        className="form-select form-select-sm"
+                        value={b.estado}
+                        onChange={e => handleEstado(b.id, e.target.value)}
+                      >
+                        <option value="PAGADA">Pagada</option>
+                        <option value="ANULADA">Anulada</option>
+                      </select>
+                    ) : (
+                      b.estado
+                    )}
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline-dark"
-                      onClick={() => setAbierta(abierta === o.id ? null : o.id)}
-                    >
-                      {abierta === o.id ? 'Ocultar' : 'Ver detalle'}
+                    <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => verDetalle(b.id)}>
+                      {abierta && abierta.id === b.id ? 'Ocultar' : 'Ver detalle'}
                     </button>
                   </td>
                 </tr>
-                {abierta === o.id && (
+                {abierta && abierta.id === b.id && (
                   <tr>
                     <td colSpan="6">
-                      <p className="mb-1">
-                        <strong>Correo:</strong> {o.cliente.correo}
-                      </p>
-                      <p className="mb-1">
-                        <strong>Dirección:</strong> {o.direccion.calle} {o.direccion.departamento},{' '}
-                        {o.direccion.comuna}, {o.direccion.region}
-                      </p>
-                      <ul className="mb-1">
-                        {o.items.map((item, i) => (
-                          <li key={i}>
-                            {item.cantidad} x {item.nombre} (${item.precio.toLocaleString('es-CL')})
-                            {item.mensaje ? ` - "${item.mensaje}"` : ''}
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mb-0">
-                        <strong>Descuento:</strong> ${o.descuento.toLocaleString('es-CL')} -{' '}
-                        <strong>Total:</strong> ${o.total.toLocaleString('es-CL')}
-                      </p>
+                      <DetalleBoleta boleta={abierta} />
                     </td>
                   </tr>
                 )}

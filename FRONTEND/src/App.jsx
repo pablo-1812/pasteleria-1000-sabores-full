@@ -13,6 +13,7 @@ import ProductosAdmin from './pages/admin/ProductosAdmin.jsx';
 import CategoriasAdmin from './pages/admin/CategoriasAdmin.jsx';
 import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx';
 import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx';
+import MisCompras from './pages/MisCompras.jsx';
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
       <Route path="/usuario/registro" element={<Registro />} />
       <Route path="/contactanos" element={<Contactanos />} />
       <Route path="/no-autorizado" element={<NoAutorizado />} />
+      <Route path="/mis-compras" element={<ProtectedRoute roles={['CLIENTE', 'ADMIN']}><MisCompras /></ProtectedRoute>} />
       <Route path="/admin" element={<RutaAdmin><Dashboard /></RutaAdmin>} />
       <Route path="/admin/productos" element={<RutaAdmin roles={['ADMIN']}><ProductosAdmin /></RutaAdmin>} />
       <Route path="/admin/categorias" element={<RutaAdmin roles={['ADMIN']}><CategoriasAdmin /></RutaAdmin>} />
@@ -31,7 +33,4 @@ export default function App() {
       <Route path="/admin/ordenes" element={<RutaAdmin><OrdenesAdmin /></RutaAdmin>} />
     </Routes>
   );
-  <div className="d-flex flex-column min-vh-100">
-  {/* Header, contenido y Footer */}
-</div>
 }

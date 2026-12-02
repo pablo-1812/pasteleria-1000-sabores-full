@@ -1,12 +1,17 @@
 import { useState, useRef, useEffect } from 'react';
 import { agregarAlCarrito } from '../utils/carritoStorage.js';
+import { formatearCLP } from '../utils/formato.js';
 
+/** producto = el que entrega la API (GET /api/v1/productos) */
 export default function ProductoCard({ producto }) {
   const [mensaje, setMensaje] = useState('');
   const [anadido, setAnadido] = useState(false);
   const temporizador = useRef(null);
 
   useEffect(() => () => clearTimeout(temporizador.current), []);
+
+  const sinStock = producto.stock <= 0;
+  const enOferta = producto.oferta && producto.precioOferta;
 
   const handleAnadir = () => {
     agregarAlCarrito(producto, mensaje.trim());
@@ -18,11 +23,21 @@ export default function ProductoCard({ producto }) {
   return (
     <article className="tarjeta-producto card h-100" data-codigo={producto.codigo}>
       <div className="card-body d-flex flex-column gap-2">
-        <span className="badge-categoria badge align-self-start">{producto.categoria}</span>
+        <span className="badge-categoria badge align-self-start">{producto.categoriaNombre}</span>
         <h3 className="tarjeta-titulo card-title">{producto.nombre}</h3>
         <p className="tarjeta-descripcion card-text">{producto.descripcion}</p>
         <p className="tarjeta-precio">
-          <strong>${producto.precio.toLocaleString('es-CL')} CLP</strong>
+          {enOferta ? (
+            <>
+              <del className="text-muted me-2">{formatearCLP(producto.precio)}</del>
+              <strong>{formatearCLP(producto.precioOferta)}</strong>
+            </>
+          ) : (
+            <strong>{formatearCLP(producto.precio)}</strong>
+          )}
+        </p>
+        <p className="small mb-0 text-muted">
+          {sinStock ? 'Sin stock' : `Stock disponible: ${producto.stock}`}
         </p>
 
         <div className="campo-personalizacion">
@@ -34,6 +49,7 @@ export default function ProductoCard({ producto }) {
             id={`msj-${producto.codigo}`}
             className="form-control form-control-sm"
             placeholder="Ej: ¡Feliz Cumpleaños!"
+            maxLength={100}
             value={mensaje}
             onChange={e => setMensaje(e.target.value)}
           />
@@ -43,9 +59,9 @@ export default function ProductoCard({ producto }) {
           type="button"
           className="btn-anadir btn w-100 mt-auto"
           onClick={handleAnadir}
-          disabled={anadido}
+          disabled={anadido || sinStock}
         >
-          {anadido ? '¡Añadido! ✓' : 'Añadir al Carrito'}
+          {sinStock ? 'Sin stock' : anadido ? '¡Añadido! ✓' : 'Añadir al Carrito'}
         </button>
       </div>
     </article>

@@ -1,27 +1,27 @@
-# Maven
+HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
-HELP.md
+!**/src/main/**/target/
+!**/src/test/**/target/
 
-# Secretos
-.env
-*.env
-!.env.example
-
-# IDEs
-.idea/
-*.iml
-*.iws
-*.ipr
-.vscode/
-.classpath
-.project
-.settings/
-.factorypath
+### STS ###
 .apt_generated
+.classpath
+.factorypath
+.project
+.settings
 .springBeans
 .sts4-cache
 
-# Sistema
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### VS Code ###
+.vscode/
+
+### Sistema ###
 .DS_Store
 *.log

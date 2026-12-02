@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 export default function Header({ mostrarInicio = true }) {
   const { usuario: sesion, tieneRol, logout } = useAuth();
   const panel = tieneRol('ADMIN', 'VENDEDOR'); // el panel lo ven ADMIN y VENDEDOR; el cliente no
+  const compras = tieneRol('CLIENTE', 'ADMIN'); // pueden comprar y ver su historial
 
   const handleCerrarSesion = () => {
     logout();
@@ -56,6 +57,11 @@ export default function Header({ mostrarInicio = true }) {
               </li>
               {sesion ? (
                 <>
+                  {compras && (
+                    <li className="nav-item item-nav">
+                      <Link className="nav-link" to="/mis-compras">Mis compras</Link>
+                    </li>
+                  )}
                   {panel && (
                     <li className="nav-item item-nav">
                       <Link className="nav-link" to="/admin">Panel admin</Link>

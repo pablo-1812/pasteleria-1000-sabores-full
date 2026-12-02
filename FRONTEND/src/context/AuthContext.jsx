@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginRequest, registerRequest } from '../api/authApi.js';
-import { EVENTO_LOGOUT, renovarTokens } from '../api/clients.js';
+import { EVENTO_LOGOUT, renovarTokens } from '../api/client.js';
 import { borrarAuth, decodificarJwt, guardarAuth, leerAuth, tokenVencido } from '../api/tokenStorage.js';
 
 const AuthContext = createContext(null);

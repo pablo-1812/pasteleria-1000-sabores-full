@@ -1,0 +1,200 @@
+### Pruebas rápidas con la extensión REST Client de VS Code.
+### Primero haz login, copia el "accessToken" de la respuesta y pégalo abajo (dura 15 minutos).
+@url = http://localhost:8080
+@token = PEGA_AQUI_EL_ACCESS_TOKEN
+@refresh = PEGA_AQUI_EL_REFRESH_TOKEN
+
+### ===== AUTH =====
+
+### Login administrador
+POST {{url}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@milsabores.cl",
+    "password": "Admin123!"
+}
+
+### Login vendedor
+POST {{url}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "vendedor@milsabores.cl",
+    "password": "Vendedor123!"
+}
+
+### Login cliente
+POST {{url}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "cliente@milsabores.cl",
+    "password": "Cliente123!"
+}
+
+### Registrar cliente (siempre queda con rol CLIENTE)
+POST {{url}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+    "rut": "12345678-5",
+    "nombre": "Ana",
+    "apellido": "Pérez",
+    "email": "ana@duocuc.cl",
+    "password": "Clave1234"
+}
+
+### Renovar tokens (cuando el accessToken venció)
+POST {{url}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "{{refresh}}"
+}
+
+### ===== CATEGORIAS =====
+
+### Listar categorías (público)
+GET {{url}}/api/v1/categorias
+
+### Crear categoría (ADMIN)
+POST {{url}}/api/v1/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Galletas",
+    "descripcion": "Galletas caseras"
+}
+
+### Editar categoría (ADMIN)
+PUT {{url}}/api/v1/categorias/9
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Galletas y Cookies",
+    "descripcion": "Galletas caseras"
+}
+
+### Eliminar categoría (ADMIN, 409 si tiene productos)
+DELETE {{url}}/api/v1/categorias/9
+Authorization: Bearer {{token}}
+
+### ===== PRODUCTOS =====
+
+### Listar productos (público)
+GET {{url}}/api/v1/productos
+
+### Listar productos de una categoría
+GET {{url}}/api/v1/productos?categoriaId=1
+
+### Obtener un producto
+GET {{url}}/api/v1/productos/1
+
+### Crear producto (ADMIN)
+POST {{url}}/api/v1/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "TC003",
+    "nombre": "Torta Cuadrada de Lúcuma",
+    "descripcion": "Bizcocho de vainilla con crema de lúcuma",
+    "categoriaId": 1,
+    "precio": 46000,
+    "stock": 10,
+    "stockCritico": 3,
+    "oferta": false,
+    "activo": true
+}
+
+### Editar producto (ADMIN)
+PUT {{url}}/api/v1/productos/17
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "TC003",
+    "nombre": "Torta Cuadrada de Lúcuma",
+    "descripcion": "Ahora en oferta",
+    "categoriaId": 1,
+    "precio": 46000,
+    "stock": 10,
+    "stockCritico": 3,
+    "oferta": true,
+    "precioOferta": 40000,
+    "activo": true
+}
+
+### Eliminar producto (ADMIN)
+DELETE {{url}}/api/v1/productos/17
+Authorization: Bearer {{token}}
+
+### ===== USUARIOS (solo ADMIN) =====
+
+### Listar usuarios
+GET {{url}}/api/v1/usuarios
+Authorization: Bearer {{token}}
+
+### Crear vendedor
+POST {{url}}/api/v1/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Pedro",
+    "apellido": "Soto",
+    "email": "pedro@milsabores.cl",
+    "password": "Pedro1234",
+    "rol": "VENDEDOR",
+    "activo": true
+}
+
+### ===== BOLETAS =====
+
+### Comprar (CLIENTE o ADMIN). El precio lo calcula el servidor.
+POST {{url}}/api/v1/boletas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "items": [
+        { "productoId": 1, "cantidad": 1, "mensaje": "¡Feliz cumpleaños!" },
+        { "productoId": 5, "cantidad": 3 }
+    ],
+    "cupon": "DULCE10"
+}
+
+### Mis boletas (CLIENTE o ADMIN)
+GET {{url}}/api/v1/boletas/mias
+Authorization: Bearer {{token}}
+
+### Todas las boletas (ADMIN o VENDEDOR)
+GET {{url}}/api/v1/boletas
+Authorization: Bearer {{token}}
+
+### Una boleta con detalles
+GET {{url}}/api/v1/boletas/1
+Authorization: Bearer {{token}}
+
+### Anular boleta (ADMIN)
+PUT {{url}}/api/v1/boletas/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "estado": "ANULADA"
+}
+
+### ===== CUPONES (público) =====
+
+### Validar cupón
+GET {{url}}/api/v1/cupones/FELICES50
+
+### ===== DETALLES DE BOLETA =====
+
+### Listar detalles (ADMIN o VENDEDOR)
+GET {{url}}/api/v1/detalles-boleta
+Authorization: Bearer {{token}}
