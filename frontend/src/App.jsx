@@ -14,6 +14,7 @@ import CategoriasAdmin from './pages/admin/CategoriasAdmin.jsx';
 import UsuariosAdmin from './pages/admin/UsuariosAdmin.jsx';
 import OrdenesAdmin from './pages/admin/OrdenesAdmin.jsx';
 import MisCompras from './pages/MisCompras.jsx';
+import NoEncontrada from './pages/NoEncontrada.jsx';
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/admin/categorias" element={<RutaAdmin roles={['ADMIN']}><CategoriasAdmin /></RutaAdmin>} />
       <Route path="/admin/usuarios" element={<ProtectedRoute roles={['ADMIN']}><UsuariosAdmin /></ProtectedRoute>} />
       <Route path="/admin/ordenes" element={<RutaAdmin><OrdenesAdmin /></RutaAdmin>} />
+      <Route path="*" element={<NoEncontrada />} />
     </Routes>
   );
 }
