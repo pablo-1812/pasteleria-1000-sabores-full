@@ -1,156 +1,168 @@
-:root {
-    --fondo-barras: #D8829D;
-    --fondo-base: #d8c2ad;
-    --texto-principal: #FFF5E1;
-    --texto-secundario: #c5bab07b;
-    --hover: #5D4037;
+/* Estilos propios de la página de Inicio (el header, footer y colores están en tema.css) */
+
+/* ---------- PORTADA CON VIDEO ---------- */
+.hero-inicio {
+  position: relative;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom-left-radius: 40px;
+  border-bottom-right-radius: 40px;
+  box-shadow: 0 14px 34px rgba(93, 64, 55, 0.18);
+  background-color: var(--cafe);
 }
 
-/* ---------- HEADER ---------- */
-header.nav-header {
-    background-color: var(--fondo-barras);
-    padding: 15px 30px;
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.logo-img {
-    width: 60px;
-    height: auto;
-    object-fit: contain;
+.hero-capa {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgba(66, 45, 39, 0.88) 0%, rgba(93, 64, 55, 0.6) 45%, rgba(216, 130, 157, 0.25) 100%);
 }
 
-h1.titulo-header {
-    margin: 0;
-    font-family: 'Pacifico', cursive;
-    color: var(--texto-principal);
-    font-size: 28px;
+.hero-contenido {
+  position: relative;
+  z-index: 1;
+  padding-top: 56px;
+  padding-bottom: 56px;
+  color: var(--crema);
 }
 
-p.eslogan-header {
-    margin: 4px 0 0 0;
-    font-family: 'Lato', sans-serif;
-    color: var(--texto-principal);
+.hero-etiqueta {
+  display: inline-block;
+  background-color: rgba(216, 130, 157, 0.9);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 16px;
 }
 
-ul.navbar-nav {
-    gap: 20px;
+.hero-titulo {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(34px, 5.5vw, 58px);
+  line-height: 1.25;
+  max-width: 640px;
+  margin-bottom: 14px;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.3);
 }
 
-li.item-nav a.nav-link {
-    color: var(--texto-principal);
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    transition: color 0.3s ease;
+.hero-texto {
+  font-size: 18px;
+  max-width: 520px;
+  opacity: 0.95;
+  margin-bottom: 26px;
 }
 
-li.item-nav a.nav-link:hover {
-    color: var(--hover);
+/* ---------- DATOS DESTACADOS ---------- */
+.destacados-inicio {
+  margin-top: -44px;
+  position: relative;
+  z-index: 2;
 }
 
-/* ---------- LAYOUT ---------- */
-html, body {
-    height: 100%;
-    margin: 0;
+.destacado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: var(--crema-clara);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 18px 20px;
+  height: 100%;
+  transition: transform 0.2s ease;
 }
 
-body {
-    display: flex;
-    flex-direction: column;
+.destacado:hover {
+  transform: translateY(-4px);
 }
 
-main {
-    flex: 1;
-    background-color: var(--fondo-base);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
+.destacado-icono {
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--rosa-suave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
 }
 
+.destacado-icono img,
+.tarjeta-mision-icono img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+}
+
+/* El logo ocupa todo el círculo */
+.destacado-icono img[src*="logo"] {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.destacado strong {
+  color: var(--cafe);
+  font-size: 17px;
+}
+
+.destacado p {
+  color: var(--texto-suave);
+  font-size: 14px;
+}
+
+/* ---------- QUIÉNES SOMOS, MISIÓN Y VISIÓN ---------- */
 section.portada-index {
-    width: 100%;
+  padding-top: 36px;
 }
 
-/* ---------- TARJETAS ---------- */
 .card-index-texto {
-    background-color: rgba(255, 255, 255, 0.4);
-    border-radius: 10px;
-    padding: 30px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    max-height: 550px;
-    overflow-y: auto;
+  background-color: var(--crema-clara);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 30px 34px;
 }
 
-.card-index-video {
-    background-color: rgba(255, 255, 255, 0.6);
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.card-index-texto .portada-baja {
+  color: var(--texto);
+  line-height: 1.7;
 }
 
-.card-index-video video {
-    width: 100%;
-    height: 100%;
-    max-height: 510px;
-    object-fit: cover;
-    border-radius: 6px;
+.tarjeta-mision {
+  border-top: 5px solid var(--rosa);
 }
 
-h2.portada-titulo {
-    font-family: 'Pacifico', cursive;
-    color: var(--hover);
-    margin-top: 0;
-    margin-bottom: 12px;
-    font-size: 26px;
+.tarjeta-mision-icono {
+  display: inline-flex;
+  width: 58px;
+  height: 58px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--rosa-suave);
+  font-size: 24px;
+  margin-bottom: 10px;
 }
 
-p.portada-baja {
-    font-family: 'Lato', sans-serif;
-    color: var(--hover);
-    font-size: 15px;
-    line-height: 1.5;
-    margin-bottom: 20px;
-}
+@media (max-width: 575.98px) {
+  .hero-inicio {
+    min-height: 420px;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
 
-.card-index-texto::-webkit-scrollbar {
-    width: 6px;
-}
-
-.card-index-texto::-webkit-scrollbar-thumb {
-    background-color: var(--fondo-barras);
-    border-radius: 10px;
-}
-
-/* ---------- FOOTER ---------- */
-footer.nav-footer {
-    background-color: var(--fondo-barras);
-    padding: 15px 30px;
-}
-
-.footer-texto {
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    font-size: 14px;
-    margin: 0;
-}
-
-a.footer-link {
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-a.footer-link:visited {
-    color: var(--texto-principal);
-}
-
-a.footer-link:hover {
-    color: var(--hover);
-    transition: color 0.3s ease;
+  .card-index-texto {
+    padding: 22px;
+  }
 }

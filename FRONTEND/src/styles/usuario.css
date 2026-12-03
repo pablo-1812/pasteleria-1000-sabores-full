@@ -1,272 +1,156 @@
-:root {
-    --fondo-barras: #D8829D;
-    --fondo-base: #d8c2ad;
-    --texto-principal: #FFF5E1;
-    --texto-secundario: #c5bab07b;
-    --hover: #5D4037;
-}
-/*General*/
-*{
-    box-sizing: border-box;
-}
-html {
-    height: 100%;
-}
-
-body {
-    height: 100%;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    font-family: 'Lato', sans-serif;
-    background-color: var(--fondo-base);
-}
-
-header.nav-header{
-    background-color: var(--fondo-barras);
-    padding: 15px 30px;
-}
-
-.nav-contenedor{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.header-logo{
-    display: flex;
-    align-items: center;
-    object-fit: contain;
-    gap: 5px
-}
-
-.header-logo h1.titulo{
-    margin: 0;
-}
-
-.header-logo p.eslogan-header{
-    margin: 2px 0 0 0;
-}
-
-.logo-img{
-    width: 60px;
-    height: auto;
-    object-fit: contain;
-}
-
-h1.titulo-header{
-    margin: 0;
-    font-family: 'Pacifico', cursive;
-    color: var(--texto-principal);
-    font-size: 28px;
-}
-
-p.eslogan-header{
-    margin: 4px 0 0 0;
-    font-family: 'Lato', sans-serif;
-    color: var(--texto-principal);
-}
-
-ul.navbar-nav{
-    display: flex;
-    gap: 20px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-li.item-nav a{
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-li.item-nav a:hover{
-    color: var(--hover);
-}
-.titulo-logo {
-    margin: 0;
-    font-family: 'Pacifico', cursive;
-    color: var(--texto-principal);
-    font-size: 28px;
-}
-.menu {
-    display: flex;
-    gap: 20px;
-}
-
-.menu-enlace {
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
-
-.menu-enlace:hover {
-    color: var(--hover);
-}
-
+/* Estilos de Inicio de sesión y Registro (el header, footer y colores están en tema.css) */
 
 .contenido-principal {
-    flex: 1;
-    background-color: var(--fondo-base);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px 56px;
 }
-.seccion-login {
-    background-color: var(--texto-principal);
-    border-radius: 16px;
-    padding: 35px 45px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 8px 20px rgba(93, 64, 55, 0.25);
-    text-align: center;
-}
+
+.seccion-login,
 .seccion-registro {
-    background-color: var(--texto-principal);
-    border-radius: 16px;
-    padding: 35px 45px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: 0 8px 20px rgba(93, 64, 55, 0.25);
-    text-align: center;
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--crema-clara);
+  border-radius: 22px;
+  box-shadow: var(--sombra-hover);
+  padding: 0 34px 30px;
+  overflow: hidden;
+  text-align: center;
 }
+
+.seccion-registro {
+  max-width: 640px;
+}
+
+/* Franja superior decorativa con ícono */
+.seccion-login::before,
+.seccion-registro::before {
+  content: '';
+  display: block;
+  height: 104px;
+  margin: 0 -34px 18px;
+  background:
+    url("/multimedia/logo pasteleria.png") center 58% / 66px no-repeat,
+    radial-gradient(circle at 50% 58%, var(--crema) 38px, rgba(255, 245, 225, 0.35) 39px, transparent 46px),
+    linear-gradient(120deg, #d27792, var(--rosa), #e5a1b5);
+}
+
 .titulo-seccion {
-    font-family: 'Pacifico', cursive;
-    color: var(--hover);
-    font-size: 30px;
-    margin: 0 0 8px 0;
+  font-family: var(--fuente-titulo);
+  color: var(--cafe);
+  font-size: 30px;
+  margin-bottom: 2px;
 }
+
 .descripcion {
-    color: var(--hover);
-    margin: 0 0 25px 0;
-    font-family: 'Lato', sans-serif;
+  color: var(--texto-suave);
+  margin-bottom: 22px;
 }
-.formulario-login {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    text-align: left;
-}
+
+.formulario-login,
 .formulario-registro {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    text-align: left;
+  text-align: left;
 }
+
+/* Registro en dos columnas en pantallas grandes */
+.formulario-registro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.formulario-registro .boton {
+  grid-column: 1 / -1;
+}
+
 .campo-formulario {
-    display: flex;
-    flex-direction: column;
+  margin-bottom: 14px;
 }
+
+.campo-formulario br {
+  display: none;
+}
+
 .etiqueta {
-    color: var(--hover);
-    font-weight: bold;
-    margin-bottom: 6px;
-    font-family: 'Lato', sans-serif;
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--cafe);
+  margin-bottom: 5px;
 }
+
 .campo {
-    padding: 10px 12px;
-    border: 1px solid var(--texto-secundario);
-    border-radius: 8px;
-    background-color: #fffaf3;
-    color: var(--hover);
-    font-family: 'Lato', sans-serif;
-    font-size: 15px;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #ead8c8;
+  border-radius: var(--radio-sm);
+  background-color: #fff;
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 .campo:focus {
-    outline: none;
-    border-color: var(--fondo-barras);
-    box-shadow: 0 0 0 3px rgba(216, 130, 157, 0.25);
+  outline: none;
+  border-color: var(--rosa);
+  box-shadow: 0 0 0 0.2rem rgba(216, 130, 157, 0.25);
 }
 
 .boton {
-    margin-top: 10px;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    background-color: var(--fondo-barras);
-    color: var(--texto-principal);
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--cafe);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
 }
-.boton:hover {
-    background-color: var(--hover);
+
+.boton:hover:not(:disabled) {
+  background-color: var(--rosa);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(216, 130, 157, 0.45);
 }
-.texto-registro {
-    margin-top: 22px;
-    color: var(--hover);
-    font-family: 'Lato', sans-serif;
-    font-size: 14px;
+
+.boton:disabled {
+  opacity: 0.7;
 }
-/* Login y Registro*/
+
+.texto-registro,
 .texto-login {
-    margin-top: 22px;
-    color: var(--hover);
-    font-family: 'Lato', sans-serif;
-    font-size: 14px;
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--texto-suave);
 }
-.enlace-registro {
-    color: var(--fondo-barras);
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.3s ease;
-}
+
+.enlace-registro,
 .enlace-login {
-    color: var(--fondo-barras);
-    text-decoration: none;
-    font-weight: bold;
-    transition: color 0.3s ease;
+  color: var(--rosa-oscuro);
+  font-weight: 700;
+  text-decoration: none;
 }
-.enlace-registro:hover {
-    color: var(--hover);
-    text-decoration: underline;
-}
+
+.enlace-registro:hover,
 .enlace-login:hover {
-    color: var(--hover);
-    text-decoration: underline;
+  color: var(--cafe);
+  text-decoration: underline;
 }
 
-footer.nav-footer{
-    background-color: var(--fondo-barras);
-    padding: 15px 30px;
-}
+@media (max-width: 575.98px) {
+  .formulario-registro {
+    grid-template-columns: 1fr;
+  }
 
-.footer-contenedor{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
+  .seccion-login,
+  .seccion-registro {
+    padding: 0 22px 24px;
+  }
 
-.footer-texto{
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-a.footer-link{
-    color: var(--texto-principal);
-    text-decoration: none;
-    font-family: 'Lato', sans-serif;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-a.footer-link:visited{
-    color: var(--texto-principal);
-}
-
-a.footer-link:hover{
-    color: var(--hover);
-    transition: color 0.3s ease;
+  .seccion-login::before,
+  .seccion-registro::before {
+    margin: 0 -22px 16px;
+  }
 }

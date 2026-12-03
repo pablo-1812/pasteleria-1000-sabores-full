@@ -2,7 +2,7 @@
 
 ## 📋 Descripción del proyecto
 
-Este proyecto corresponde a un trabajo desarrollado para el ramo *Fullstack II, cursado en **Duoc UC, sede San Joaquín, bajo la dirección del docente **Guillermo Villacura*.
+Este proyecto corresponde a un trabajo desarrollado para el ramo **Fullstack II**, cursado en **Duoc UC**, sede San Joaquín, bajo la dirección del docente **Guillermo Villacura**.
 
 *Pastelería 1000 Sabores* es una reconocida pastelería chilena que celebra su *50.º aniversario* como referente en la repostería nacional. La pastelería es conocida por su participación en un *récord Guinness en 1995*, cuando colaboró en la creación de la torta más grande del mundo.
 
@@ -61,7 +61,7 @@ pasteleria-1000-sabores-full/
 │       └── services/              # lógica de negocio
 ├── frontend/                      # React + Vite (puerto 5173)
 │   └── src/api/                   # una función por endpoint (axios + token JWT)
-└── GUIA-PRUEBAS-SWAGGER.md        # checklist para probar todos los endpoints
+└── GUIA-SWAGGER-PROYECTO.md       # guía de pruebas y presentación con Swagger
 ```
 
 ## 🔄 Integración frontend ↔ backend
@@ -105,10 +105,10 @@ Revisa usuario y contraseña de MySQL en `backend/src/main/resources/application
 
 ```bash
 cd backend
-./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+./mvnw spring-boot:run          # Windows (PowerShell): .\mvnw.cmd spring-boot:run
 ```
 
-Swagger: http://localhost:8080/doc/swagger-ui.html · Pruebas automáticas: `./mvnw test`
+Swagger: http://localhost:8080/doc/swagger-ui.html · Pruebas automáticas: `./mvnw test` (Windows: `.\mvnw.cmd test`)
 
 ### 2. Frontend (http://localhost:5173)
 
@@ -123,5 +123,5 @@ npm run dev        # pruebas: npm test
 *Institución:* Duoc UC  
 *Sede:* San Joaquín  
 *Ramo:* Fullstack II  
-*Docente:* Guillermo Villacura
+*Docente:* Guillermo Villacura  
 *Grupo:* 5

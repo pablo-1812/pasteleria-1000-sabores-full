@@ -4,7 +4,7 @@ import { codigoBoleta } from '../api/boletasApi.js';
 /** Muestra una boleta completa (GET /api/v1/boletas/{id}) con sus detalles. */
 export default function DetalleBoleta({ boleta }) {
   return (
-    <div>
+    <div className="detalle-boleta">
       <p className="mb-1">
         <strong>{codigoBoleta(boleta.id)}</strong> · {formatoFecha(boleta.fecha)} · {boleta.usuarioNombre}{' '}
         ({boleta.usuarioEmail})
@@ -33,9 +33,13 @@ export default function DetalleBoleta({ boleta }) {
           </tbody>
         </table>
       </div>
-      <p className="mb-0">
-        Subtotal: {formatearCLP(boleta.subtotal)} · Descuento: {formatearCLP(boleta.descuento)}
-        {boleta.cupon ? ` (${boleta.cupon})` : ''} · <strong>Total: {formatearCLP(boleta.total)}</strong>
+      <p className="mb-0 detalle-boleta-totales">
+        <span>Subtotal: {formatearCLP(boleta.subtotal)}</span>
+        <span>
+          Descuento: {formatearCLP(boleta.descuento)}
+          {boleta.cupon ? ` (${boleta.cupon})` : ''}
+        </span>
+        <strong>Total: {formatearCLP(boleta.total)}</strong>
       </p>
     </div>
   );

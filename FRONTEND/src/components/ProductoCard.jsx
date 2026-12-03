@@ -12,6 +12,7 @@ export default function ProductoCard({ producto }) {
 
   const sinStock = producto.stock <= 0;
   const enOferta = producto.oferta && producto.precioOferta;
+  const pocasUnidades = !sinStock && producto.stock <= producto.stockCritico; // stock igual o menor al crítico
 
   const handleAnadir = () => {
     agregarAlCarrito(producto, mensaje.trim());
@@ -22,6 +23,9 @@ export default function ProductoCard({ producto }) {
 
   return (
     <article className="tarjeta-producto card h-100" data-codigo={producto.codigo}>
+      <div className={`tarjeta-franja franja-${producto.categoriaId % 8}`}>
+        {enOferta && <span className="tarjeta-oferta">Oferta</span>}
+      </div>
       <div className="card-body d-flex flex-column gap-2">
         <span className="badge-categoria badge align-self-start">{producto.categoriaNombre}</span>
         <h3 className="tarjeta-titulo card-title">{producto.nombre}</h3>
@@ -36,8 +40,9 @@ export default function ProductoCard({ producto }) {
             <strong>{formatearCLP(producto.precio)}</strong>
           )}
         </p>
-        <p className="small mb-0 text-muted">
+        <p className={`tarjeta-stock small mb-0${sinStock ? ' agotado' : pocasUnidades ? ' pocas' : ''}`}>
           {sinStock ? 'Sin stock' : `Stock disponible: ${producto.stock}`}
+          {pocasUnidades && <span className="ms-1">· ¡Últimas unidades!</span>}
         </p>
 
         <div className="campo-personalizacion">

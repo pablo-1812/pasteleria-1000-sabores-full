@@ -35,12 +35,12 @@ export default function Dashboard() {
 
   const tarjetas = datos
     ? [
-        { titulo: 'Productos', valor: datos.productos.length },
-        { titulo: 'Productos críticos', valor: datos.productos.filter(esCritico).length },
-        { titulo: 'Categorías', valor: datos.categorias.length },
-        ...(datos.usuarios ? [{ titulo: 'Usuarios', valor: datos.usuarios.length }] : []),
-        { titulo: 'Órdenes', valor: datos.boletas.length },
-        { titulo: 'Ventas', valor: formatoPrecio(ventas) }
+        { titulo: 'Productos', valor: datos.productos.length, icono: '/multimedia/iconos/dashboard-productos.png', color: '#D8829D', fondo: '#f7dfe7' },
+        { titulo: 'Productos críticos', valor: datos.productos.filter(esCritico).length, icono: '/multimedia/iconos/dashboard-criticos.png', color: '#d9534f', fondo: '#fbe3e3' },
+        { titulo: 'Categorías', valor: datos.categorias.length, icono: '/multimedia/iconos/dashboard-categorias.png', color: '#c27c1a', fondo: '#f8ead3' },
+        ...(datos.usuarios ? [{ titulo: 'Usuarios', valor: datos.usuarios.length, icono: '/multimedia/iconos/dashboard-usuarios.png', color: '#7a5547', fondo: '#efe3dc' }] : []),
+        { titulo: 'Órdenes', valor: datos.boletas.length, icono: '/multimedia/iconos/dashboard-ordenes.png', color: '#5b7fa6', fondo: '#e2ebf4' },
+        { titulo: 'Ventas', valor: formatoPrecio(ventas), icono: '/multimedia/iconos/dashboard-ventas.png', color: '#4e9a6b', fondo: '#dcefe3' }
       ]
     : [];
 
@@ -51,8 +51,11 @@ export default function Dashboard() {
       <div className="row g-3">
         {tarjetas.map(t => (
           <div className="col-6 col-md-4 col-lg" key={t.titulo}>
-            <div className="card text-center h-100">
+            <div className="card tarjeta-dato text-center h-100" style={{ '--acento': t.color, '--fondo-icono': t.fondo }}>
               <div className="card-body">
+                <span className="tarjeta-dato-icono">
+                  <img src={t.icono} alt="" />
+                </span>
                 <h3 className="card-title h6">{t.titulo}</h3>
                 <p className="display-6 mb-0">{t.valor}</p>
               </div>

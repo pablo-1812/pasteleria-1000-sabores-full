@@ -42,17 +42,22 @@ export default function MisCompras() {
       <style>{estiloInicio}</style>
       <Header />
       <main>
-        <section className="contenedor-principal container py-4">
+        <section className="contenedor-principal container py-4 pagina-compras">
           <h2 className="portada-titulo">Mis compras</h2>
+          <p className="portada-baja">Revisa el historial y el detalle de cada una de tus boletas.</p>
 
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
           {cargando ? (
             <p>Cargando…</p>
           ) : boletas.length === 0 ? (
-            <p>
-              Todavía no tienes compras. <Link to="/catalogo">Ir al catálogo</Link>
-            </p>
+            <div className="pagina-estado text-center">
+              <div className="pagina-estado-icono">
+                <img src="/multimedia/logo pasteleria.png" alt="" />
+              </div>
+              <p className="mb-3">Todavía no tienes compras.</p>
+              <Link className="btn btn-rosa" to="/catalogo">Ir al catálogo</Link>
+            </div>
           ) : (
             <div className="table-responsive bg-white rounded">
               <table className="table align-middle mb-0">
@@ -69,10 +74,12 @@ export default function MisCompras() {
                   {boletas.map(b => (
                     <Fragment key={b.id}>
                       <tr>
-                        <td>{codigoBoleta(b.id)}</td>
+                        <td className="fw-bold">{codigoBoleta(b.id)}</td>
                         <td>{formatoFecha(b.fecha)}</td>
                         <td>{formatearCLP(b.total)}</td>
-                        <td>{b.estado}</td>
+                        <td>
+                          <span className={`estado estado-${b.estado.toLowerCase()}`}>{b.estado}</span>
+                        </td>
                         <td>
                           <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => verDetalle(b.id)}>
                             {abierta && abierta.id === b.id ? 'Ocultar' : 'Ver detalle'}

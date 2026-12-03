@@ -1,111 +1,149 @@
-/* El Header y el Footer se estilan en inicio.css, que Carrito.jsx también importa */
+/* Estilos propios del Carrito (el header, footer y colores están en tema.css) */
 
-/* ---------- LAYOUT ---------- */
-main {
-    display: block;
-    padding: 0;
-    background-color: var(--fondo-base);
+.contenedor-principal {
+  padding-top: 36px !important;
 }
 
-.portada-titulo {
-    font-family: 'Lato', sans-serif;
-    color: #4a3b32;
-    margin-top: 0;
-    margin-bottom: 25px;
-}
-
-/* ---------- TABLA ---------- */
-.card-carrito {
-    background-color: var(--texto-principal);
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0 8px 20px rgba(93, 64, 55, 0.25);
-}
-
-.tabla-carrito {
-    font-family: 'Comic Neue', sans-serif;
-    font-size: 16px;
-    --bs-table-bg: transparent;
-}
-
-.tabla-carrito th {
-    border-bottom: 2px solid var(--fondo-barras);
-    color: var(--hover);
-    text-align: left;
-    white-space: nowrap;
+.card-carrito,
+.card-resumen {
+  background-color: var(--crema-clara);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 14px;
 }
 
 .tabla-carrito td {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  font-size: 15px;
+}
+
+.prod-nombre {
+  font-weight: 700;
+  color: var(--cafe);
+}
+
+.prod-mensaje {
+  font-style: italic;
+  color: var(--rosa-oscuro);
+}
+
+.prod-subtotal {
+  font-weight: 700;
+  color: var(--cafe);
 }
 
 .campo-cantidad {
-    width: 70px;
+  width: 74px;
+  text-align: center;
+  border-radius: 999px !important;
 }
 
-/* ---------- RESUMEN ---------- */
+.carrito-vacio {
+  padding: 40px 0 !important;
+}
+
+/* Resumen fijo al costado mientras se baja la página */
 .card-resumen {
-    background-color: var(--texto-principal);
-    border-radius: 10px;
-    padding: 25px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+  padding: 22px;
+  position: sticky;
+  top: 104px;
+  border-top: 5px solid var(--rosa);
 }
 
 .resumen-titulo {
-    margin: 0 0 10px 0;
-    font-family: 'Comic Neue', sans-serif;
-    color: var(--hover);
-    font-size: 20px;
+  font-family: var(--fuente-titulo);
+  color: var(--cafe);
+  font-size: 22px;
+  margin-bottom: 8px;
 }
 
 .texto-cupon {
-    font-family: 'Lato', sans-serif;
-    margin: 0 0 8px 0;
+  color: var(--texto-suave);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.cupon-box .form-control {
+  border-radius: 999px 0 0 999px;
 }
 
 .separador {
-    border: 0;
-    border-top: 1px solid var(--fondo-barras);
-    margin: 10px 0;
-    width: 100%;
-    opacity: 1;
+  border: none;
+  border-top: 1.5px dashed #e6cdbb;
+  margin: 20px 0;
+  opacity: 1;
 }
 
 .fila-resumen {
-    margin-bottom: 12px;
-    font-family: 'Comic Neue', sans-serif;
-    font-size: 16px;
+  padding: 6px 0;
+  font-size: 15px;
 }
 
 .fila-total {
-    border-top: 1px dashed var(--hover);
-    padding-top: 12px;
-    font-size: 18px;
-    color: var(--hover);
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1.5px solid #f1e4d6;
+  font-size: 18px;
+  color: var(--cafe);
+}
+
+.fila-total strong {
+  font-size: 22px;
 }
 
 .acciones-carrito {
-    margin-top: 15px;
+  margin-top: 18px;
 }
 
-/* ---------- BOTONES ---------- */
-.acciones-carrito .btn,
-.cupon-box .btn,
+.btn-confirmar {
+  background-color: var(--cafe);
+  color: #fff;
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.btn-confirmar:hover:not(:disabled) {
+  background-color: var(--cafe-oscuro);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(93, 64, 55, 0.35);
+}
+
+.btn-vaciar {
+  background-color: transparent;
+  border: 1.5px solid var(--rosa);
+  color: var(--rosa-oscuro);
+}
+
+.btn-vaciar:hover {
+  background-color: var(--rosa-suave);
+  color: var(--cafe);
+}
+
+#btnAplicarCupon {
+  background-color: var(--rosa);
+  color: #fff;
+  border-radius: 0 999px 999px 0;
+}
+
+#btnAplicarCupon:hover {
+  background-color: var(--rosa-oscuro);
+  color: #fff;
+  transform: none;
+}
+
 .btn-eliminar {
-    font-family: 'Lato', sans-serif;
-    font-weight: bold;
-    border: none;
-    transition: background-color 0.2s;
+  background-color: transparent;
+  border: 1.5px solid #e9b1b1;
+  color: var(--rojo);
 }
 
-.btn-confirmar { background-color: var(--hover); color: white; }
-.btn-confirmar:hover { background-color: #422d27; color: white; }
-.btn-vaciar { background-color: #e0a3b5; color: var(--hover); }
-.btn-vaciar:hover { background-color: #d18ba2; color: var(--hover); }
-#btnAplicarCupon { background-color: var(--fondo-barras); color: white; }
-#btnAplicarCupon:hover { background-color: #c46b86; color: white; }
-.btn-eliminar { background-color: #ff6b6b; color: white; }
-.btn-eliminar:hover { background-color: #e65c5c; color: white; }
+.btn-eliminar:hover {
+  background-color: var(--rojo);
+  border-color: var(--rojo);
+  color: #fff;
+}
+
+@media (max-width: 991.98px) {
+  .card-resumen {
+    position: static;
+  }
+}

@@ -85,7 +85,7 @@ export default function OrdenesAdmin() {
             {boletas.map(b => (
               <Fragment key={b.id}>
                 <tr>
-                  <td>{codigoBoleta(b.id)}</td>
+                  <td className="fw-bold">{codigoBoleta(b.id)}</td>
                   <td>{formatoFecha(b.fecha)}</td>
                   <td>{b.usuarioNombre}</td>
                   <td>{formatoPrecio(b.total)}</td>
@@ -100,7 +100,7 @@ export default function OrdenesAdmin() {
                         <option value="ANULADA">Anulada</option>
                       </select>
                     ) : (
-                      b.estado
+                      <span className={`estado estado-${b.estado.toLowerCase()}`}>{b.estado}</span>
                     )}
                   </td>
                   <td>

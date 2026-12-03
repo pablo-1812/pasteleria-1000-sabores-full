@@ -12,11 +12,16 @@ export default function NoAutorizado() {
     <>
       <Header />
       <main className="container text-center py-5">
-        <h2 className="display-5">403 · No autorizado</h2>
-        <p className="lead">Tu cuenta no tiene permisos para ver esta página.</p>
-        <Link className="btn btn-dark" to={tieneRol('ADMIN', 'VENDEDOR') ? '/admin' : '/'}>
-          Volver
-        </Link>
+        <div className="pagina-estado">
+          <div className="pagina-estado-icono">
+            <img src="/multimedia/iconos/bloqueo.png" alt="" />
+          </div>
+          <h2 className="display-6">403 · No autorizado</h2>
+          <p className="lead">Tu cuenta no tiene permisos para ver esta página.</p>
+          <Link className="btn btn-dark" to={tieneRol('ADMIN', 'VENDEDOR') ? '/admin' : '/'}>
+            Volver
+          </Link>
+        </div>
       </main>
       <Footer />
     </>

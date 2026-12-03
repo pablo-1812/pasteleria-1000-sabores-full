@@ -6,7 +6,7 @@ export const CARRITO_KEY = 'carritoMilSabores';
 export function obtenerCarrito() {
   try {
     const lista = JSON.parse(localStorage.getItem(CARRITO_KEY)) || [];
-    // Descarta ítems de versiones antiguas que no tenían productoId
+    // Ignora ítems inválidos (sin productoId)
     return Array.isArray(lista) ? lista.filter(item => item && item.productoId) : [];
   } catch (e) {
     return [];

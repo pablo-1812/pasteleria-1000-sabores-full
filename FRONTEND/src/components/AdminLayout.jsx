@@ -23,25 +23,28 @@ export default function AdminLayout({ titulo, children }) {
     <>
       <Header />
 
-      <main className="flex-grow-1 py-4" style={{ backgroundColor: '#d8c2ad' }}>
+      <main className="flex-grow-1 panel-main">
         <div className="container">
-          <div className="d-flex justify-content-between align-items-center mb-3">
+          <div className="panel-cabecera d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <h2 className="mb-0">{titulo}</h2>
-              <p className="mb-0">Bienvenido, {sesion ? sesion.nombre : ''}</p>
+              <p className="mb-0">
+                Bienvenido, {sesion ? sesion.nombre : ''}
+                {sesion && <span className="panel-rol">{sesion.rol}</span>}
+              </p>
             </div>
-            <button type="button" className="btn btn-outline-dark" onClick={handleCerrarSesion}>
+            <button type="button" className="btn btn-crema" onClick={handleCerrarSesion}>
               Cerrar sesión
             </button>
           </div>
 
-          <ul className="nav nav-pills mb-4">
+          <ul className="nav panel-menu">
             {enlaces.filter(e => tieneRol(...e.roles)).map(e => (
               <li className="nav-item" key={e.ruta}>
                 <NavLink
                   end
                   to={e.ruta}
-                  className={({ isActive }) => 'nav-link text-dark' + (isActive ? ' active bg-white' : '')}
+                  className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
                 >
                   {e.texto}
                 </NavLink>

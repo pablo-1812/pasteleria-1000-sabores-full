@@ -30,6 +30,7 @@ export default function Contactanos() {
             <div className="col-12 col-lg-6">
               <div className="card-contacto-info h-100">
                 <h2 className="portada-titulo">Contáctanos</h2>
+                <p className="portada-baja">Visítanos o escríbenos, estaremos felices de ayudarte con tu pedido.</p>
 
                 <p className="texto-contactanos">📞 +56 32 1234567</p>
                 <p className="texto-contactanos">📞 +56 9 12345678</p>
