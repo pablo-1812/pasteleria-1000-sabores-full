@@ -118,6 +118,20 @@ npm install
 npm run dev        # pruebas: npm test
 ```
 
+### 3. Verificar la base de datos en MySQL
+
+Con el backend levantado al menos una vez, abre MySQL Workbench y ejecuta:
+
+```sql
+USE bd_pasteleria;
+SELECT COUNT(*) FROM usuario;    -- debe dar 3
+SELECT COUNT(*) FROM categoria;  -- debe dar 8
+SELECT COUNT(*) FROM producto;   -- debe dar 16
+```
+
+Las tablas `boleta` y `detalle_boleta` parten vacías y se llenan al comprar.
+Si los conteos son mayores, es porque ya se crearon registros de prueba.
+
 ## 🏫 Información académica
 
 *Institución:* Duoc UC  
